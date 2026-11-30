@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeden Gasser</title>
+<meta name="description" content="Books I've read.">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* One typeface, one size, one colour. Hierarchy comes from weight alone. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: #fff;
+  color: #000;
+  font: 300 17px/1.6 "Inter", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 7rem 1.25rem 8rem;
+}
+
+h1, h2, h3 { font-size: inherit; line-height: inherit; }
+
+h1 { font-weight: 900; letter-spacing: -0.03em; margin-bottom: 1.6rem; }
+h2 { font-weight: 900; letter-spacing: -0.03em; margin-bottom: 0.8rem; }
+h3 { font-weight: 200; margin: 2rem 0 0.4rem; font-variant-numeric: tabular-nums; }
+h2 + h3 { margin-top: 0; }
+
+section { margin-top: 5rem; }
+
+ul { list-style: none; }
+
+a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(0, 0, 0, 0.25);
+}
+a:hover { text-decoration-color: #000; }
+
+.links { margin-top: 1.2rem; display: flex; gap: 1.2rem; }
+
+.books li { padding: 0.15rem 0; }
+.books .t { font-weight: 500; margin-right: 0.35em; }
+.books .a { font-weight: 200; white-space: nowrap; }
+
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-weight: 200; margin-left: 0.45em; }
+details[open] > summary::after { content: "−"; }
+summary:focus-visible, a:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+
+details p {
+  padding-left: 1rem;
+  border-left: 1px solid #000;
+}
+details p:first-of-type { margin-top: 0.5rem; }
+details p:last-of-type { margin-bottom: 0.8rem; }
+details p + p { padding-top: 0.6rem; }
+
+@media (max-width: 480px) {
+  main { padding-top: 4rem; }
+  section { margin-top: 3.5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>Aeden Gasser</h1>
+    <p>I'm an engineer and entrepreneur. I've worked on a wide variety of materials and manufacturing processes. Now I'm working on using AI to design physical systems.</p>
+    <p class="links">
+      <a href="mailto:6007xqf@gmail.com">Email</a>
+      <a href="https://x.com/Aeden6007">Twitter</a>
+      <a href="https://www.linkedin.com/in/aedengasserbrennan/">LinkedIn</a>
+    </p>
+  </header>
+
+  <section id="books">
+    <h2>Books</h2>
+
+    <!--
+      Newest first. One <li> per book:
+        <li><span class="t">Title</span> <span class="a">Author</span></li>
+
+      With a review:
+        <li>
+          <details>
+            <summary><span class="t">Title</span> <span class="a">Author</span></summary>
+            <p>Review text.</p>
+          </details>
+        </li>
+    -->
+
+    <h3>2026</h3>
+    <ul class="books">
+      <li><span class="t">Seven Pillars of Wisdom</span> <span class="a">T. E. Lawrence</span></li>
+      <li><span class="t">A Fire Upon the Deep</span> <span class="a">Vernor Vinge</span></li>
+      <li><span class="t">Liber Novus</span> <span class="a">C. G. Jung</span></li>
+      <li><span class="t">On the Genealogy of Morals</span> <span class="a">Friedrich Nietzsche</span></li>
+      <li><span class="t">The Art of War</span> <span class="a">Sun Tzu</span></li>
+      <li><span class="t">Challenge to Apollo: The Soviet Union and the Space Race, 1945–1974</span> <span class="a">Asif A. Siddiqi</span></li>
+      <li><span class="t">Meditations on First Philosophy</span> <span class="a">René Descartes</span></li>
+      <li><span class="t">Introduction to Elementary Particles</span> <span class="a">David Griffiths</span></li>
+      <li><span class="t">Use of Weapons</span> <span class="a">Iain M. Banks</span></li>
+      <li><span class="t">Second Foundation</span> <span class="a">Isaac Asimov</span></li>
+      <li><span class="t">Foundation and Empire</span> <span class="a">Isaac Asimov</span></li>
+      <li><span class="t">Mirror Matter: Pioneering Antimatter Physics</span> <span class="a">Robert L. Forward &amp; Joel Davis</span></li>
+      <li><span class="t">Foundation</span> <span class="a">Isaac Asimov</span></li>
+      <li><span class="t">The Prince</span> <span class="a">Niccolò Machiavelli</span></li>
+      <li><span class="t">Quantum Mechanics: The Theoretical Minimum</span> <span class="a">Leonard Susskind &amp; Art Friedman</span></li>
+      <li><span class="t">The Player of Games</span> <span class="a">Iain M. Banks</span></li>
+    </ul>
+
+    <h3>2025</h3>
+    <ul class="books">
+      <li><span class="t">Surely You're Joking, Mr. Feynman!</span> <span class="a">Richard P. Feynman</span></li>
+      <li><span class="t">Rocket Propulsion Elements</span> <span class="a">George P. Sutton &amp; Oscar Biblarz</span></li>
+      <li><span class="t">International Reference Guide to Space Launch Systems</span> <span class="a">Steven J. Isakowitz et al.</span></li>
+      <li><span class="t">Von Braun: Dreamer of Space, Engineer of War</span> <span class="a">Michael J. Neufeld</span></li>
+      <li><span class="t">An Elegant Puzzle</span> <span class="a">Will Larson</span></li>
+      <li><span class="t">American Colossus</span> <span class="a">H. W. Brands</span></li>
+    </ul>
+
+    <h3>2024</h3>
+    <ul class="books">
+      <li><span class="t">The Republic</span> <span class="a">Plato</span></li>
+      <li><span class="t">In Pursuit of Manufacturing Excellence</span> <span class="a">Walter Lutz Sr.</span></li>
+    </ul>
+
+    <h3>2023</h3>
+    <ul class="books">
+      <li><span class="t">Elon Musk</span> <span class="a">Walter Isaacson</span></li>
+      <li><span class="t">The Secret of Apollo</span> <span class="a">Stephen B. Johnson</span></li>
+    </ul>
+
+    <h3>2022</h3>
+    <ul class="books">
+      <li><span class="t">Meditations</span> <span class="a">Marcus Aurelius</span></li>
+      <li><span class="t">The End of the World Is Just the Beginning</span> <span class="a">Peter Zeihan</span></li>
+      <li><span class="t">The Accidental Superpower</span> <span class="a">Peter Zeihan</span></li>
+      <li><span class="t">Debt: The First 5,000 Years</span> <span class="a">David Graeber</span></li>
+      <li><span class="t">Tuxedo Park</span> <span class="a">Jennet Conant</span></li>
+    </ul>
+
+    <h3>2020</h3>
+    <ul class="books">
+      <li><span class="t">The Doors of Perception</span> <span class="a">Aldous Huxley</span></li>
+    </ul>
+
+    <h3>Earlier</h3>
+    <ul class="books">
+      <li><span class="t">Chapterhouse: Dune</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">Heretics of Dune</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">God Emperor of Dune</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">Children of Dune</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">Dune Messiah</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">Dune</span> <span class="a">Frank Herbert</span></li>
+      <li><span class="t">Death's End</span> <span class="a">Liu Cixin</span></li>
+      <li><span class="t">The Dark Forest</span> <span class="a">Liu Cixin</span></li>
+      <li><span class="t">The Three-Body Problem</span> <span class="a">Liu Cixin</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>
