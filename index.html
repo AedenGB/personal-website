@@ -8,16 +8,19 @@
 <link rel="icon" href="icon.png" sizes="180x180">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M4 27 12.2 5h7.6L28 27h-6.6l-1.4-4.2h-8L10.6 27zM13.6 17.8h4.8L16 10.6z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* One typeface, one size, one colour. Hierarchy comes from weight alone. */
+/* After the 1975 NASA Graphics Standards Manual: Helvetica, a strict
+   two-column grid, hairline rules, black, grey and one red. */
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("jetbrains-mono.woff2") format("woff2");
-  font-weight: 100 800;
+  /* Fallback for devices without Helvetica; only downloaded if needed. */
+  font-family: "Inter";
+  src: url("inter.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
+
+:root { --red: #e03c31; --grey: #6b6b6b; --col: 9rem; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -26,82 +29,104 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: #fff;
   color: #000;
-  font: 300 15px/1.65 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-variant-ligatures: none;
+  font: 400 16px/1.5 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-main {
-  max-width: 38rem;
-  margin: 0 auto;
-  padding: 7rem 1.25rem 8rem;
+.bar { height: 8px; background: var(--red); }
+
+main { max-width: 58rem; margin: 0 auto; padding: 4.5rem 1.5rem 8rem; }
+
+header, #books {
+  display: grid;
+  grid-template-columns: var(--col) minmax(0, 1fr);
+  align-items: baseline;
 }
 
-h1, h2, h3 { font-size: inherit; line-height: inherit; }
+.code { color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-h1 { font-weight: 800; margin-bottom: 1.6rem; }
-h2 { font-weight: 800; margin-bottom: 0.8rem; }
-h3 { font-weight: 200; margin: 2rem 0 0.4rem; font-variant-numeric: tabular-nums; }
-h2 + h3 { margin-top: 0; }
+h1 {
+  font-size: clamp(2.75rem, 8vw, 4.75rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
 
-section { margin-top: 5rem; }
+.bio { font-size: 1.25rem; line-height: 1.4; max-width: 34rem; margin-top: 1.75rem; }
 
-ul { list-style: none; }
+.links { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 
 a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: rgba(0, 0, 0, 0.25);
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
-a:hover { text-decoration-color: #000; }
+a:hover { color: var(--red); }
 
-.links { margin-top: 1.2rem; display: flex; gap: 1.2rem; }
+#books { margin-top: 5rem; border-top: 3px solid #000; padding-top: 1rem; }
 
-.books li { padding: 0.15rem 0; }
-.books .t { font-weight: 500; margin-right: 0.35em; }
-.books .a { font-weight: 200; white-space: nowrap; }
-
-summary {
-  list-style: none;
-  cursor: pointer;
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  padding-bottom: 3rem;
 }
+
+h3, .books { border-top: 1px solid #000; padding-top: 0.7rem; }
+h3 { grid-column: 1; align-self: stretch; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+ul { list-style: none; }
+.books { grid-column: 2; padding-bottom: 2.25rem; }
+.books li { padding: 0.12rem 0; }
+.books .t { font-weight: 500; margin-right: 0.4em; }
+.books .a { color: var(--grey); white-space: nowrap; }
+
+summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-weight: 200; margin-left: 0.45em; }
-details[open] > summary::after { content: "−"; }
-summary:focus-visible, a:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+summary::after { content: "+"; color: var(--red); font-weight: 700; margin-left: 0.5em; }
+details[open] > summary::after { content: "\2212"; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
-details p {
-  padding-left: 1rem;
-  border-left: 1px solid #000;
-}
+details p { max-width: 34rem; padding-left: 1rem; border-left: 2px solid var(--red); }
 details p:first-of-type { margin-top: 0.5rem; }
 details p:last-of-type { margin-bottom: 0.8rem; }
 details p + p { padding-top: 0.6rem; }
 
-@media (max-width: 480px) {
-  main { padding-top: 4rem; }
-  section { margin-top: 3.5rem; }
+@media (max-width: 640px) {
+  main { padding: 2.5rem 1.25rem 5rem; }
+  header, #books { display: block; }
+  .code { margin-bottom: 0.5rem; }
+  .bio { font-size: 1.125rem; }
+  #books { margin-top: 3.5rem; }
+  h2 { padding-bottom: 2rem; }
+  .books { border-top: 0; padding-top: 0.35rem; padding-bottom: 1.75rem; }
 }
 </style>
 </head>
 <body>
+<div class="bar"></div>
 <main>
 
   <header>
+    <p class="code">1.0</p>
+    <div>
     <h1>Aeden Gasser</h1>
-    <p>I'm an engineer and entrepreneur. I've worked on a wide variety of materials and manufacturing processes. Now I'm working on using AI to design physical systems.</p>
+    <p class="bio">I'm an engineer and entrepreneur. I've worked on a wide variety of materials and manufacturing processes. Now I'm working on using AI to design physical systems.</p>
     <p class="links">
       <a href="mailto:6007xqf@gmail.com">Email</a>
       <a href="https://x.com/Aeden6007">Twitter</a>
       <a href="https://www.linkedin.com/in/aedengasserbrennan/">LinkedIn</a>
     </p>
+    </div>
   </header>
 
   <section id="books">
+    <p class="code">2.0</p>
     <h2>Books</h2>
 
     <!--
