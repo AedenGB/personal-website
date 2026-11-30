@@ -8,14 +8,14 @@
 <link rel="icon" href="icon.png" sizes="180x180">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M4 27 12.2 5h7.6L28 27h-6.6l-1.4-4.2h-8L10.6 27zM13.6 17.8h4.8L16 10.6z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* One typeface, one size, one colour. Hierarchy comes from weight alone. */
 
 @font-face {
-  font-family: "Inter";
-  src: url("inter.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "JetBrains Mono";
+  src: url("jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
   font-display: swap;
 }
 
@@ -26,22 +26,22 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: #fff;
   color: #000;
-  font: 300 17px/1.6 "Inter", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  letter-spacing: -0.011em;
+  font: 300 15px/1.65 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 main {
-  max-width: 34rem;
+  max-width: 38rem;
   margin: 0 auto;
   padding: 7rem 1.25rem 8rem;
 }
 
 h1, h2, h3 { font-size: inherit; line-height: inherit; }
 
-h1 { font-weight: 900; letter-spacing: -0.03em; margin-bottom: 1.6rem; }
-h2 { font-weight: 900; letter-spacing: -0.03em; margin-bottom: 0.8rem; }
+h1 { font-weight: 800; margin-bottom: 1.6rem; }
+h2 { font-weight: 800; margin-bottom: 0.8rem; }
 h3 { font-weight: 200; margin: 2rem 0 0.4rem; font-variant-numeric: tabular-nums; }
 h2 + h3 { margin-top: 0; }
 
@@ -124,7 +124,7 @@ details p + p { padding-top: 0.6rem; }
       <li><span class="t">Liber Novus</span> <span class="a">C. G. Jung</span></li>
       <li><span class="t">On the Genealogy of Morals</span> <span class="a">Friedrich Nietzsche</span></li>
       <li><span class="t">The Art of War</span> <span class="a">Sun Tzu</span></li>
-      <li><span class="t">Challenge to Apollo: The Soviet Union and the Space Race, 1945–1974</span> <span class="a">Asif A. Siddiqi</span></li>
+      <li><span class="t">Challenge to Apollo: The Soviet Union and the Space Race, <span style="white-space:nowrap">1945–1974</span></span> <span class="a">Asif A. Siddiqi</span></li>
       <li><span class="t">Meditations on First Philosophy</span> <span class="a">René Descartes</span></li>
       <li><span class="t">Introduction to Elementary Particles</span> <span class="a">David Griffiths</span></li>
       <li><span class="t">Use of Weapons</span> <span class="a">Iain M. Banks</span></li>
