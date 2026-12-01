@@ -45,15 +45,8 @@ h3 { grid-column: 1; font-weight: 400; color: var(--grey); font-variant-numeric:
   h3 { margin-bottom: 0.15rem; }
 }
 
-summary { list-style: none; cursor: pointer; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--grey); margin-left: 0.5em; }
-details[open] > summary::after { content: "\2212"; }
-summary:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-details p { max-width: 32rem; }
-details p:first-of-type { margin-top: 0.75rem; }
-details p:last-of-type { margin-bottom: 1.5rem; }
-details p + p { margin-top: 0.75rem; }
+.books a.t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -79,13 +72,7 @@ details p + p { margin-top: 0.75rem; }
     <h3>2026</h3>
     <ul class="books">
       <li><span class="t">Seven Pillars of Wisdom</span> <span class="a">T. E. Lawrence</span></li>
-      <li>
-        <details>
-          <summary><span class="t">A Fire Upon the Deep</span> <span class="a">Vernor Vinge</span></summary>
-          <p>I continue my reading of science fiction which feels relevant to AI and the present moment. A Fire Upon the Deep is really about cognition and consciousness. Vinge imagines a menagerie of races: some which need computers to serve as memory, others which are only conscious in closely coupled groups of 4 or more, and he imagines vast incomprehensible superintelligences, “Powers.” I’m left with a vivid image of how arbitrary my sense of what consciousness should look like is. I think there is a tendency to assume AI systems will converge on human modes of cognition: in-context learning, persistent memory, natural language communication. Vinge points the other direction. Perhaps they will converge on something very alien.</p>
-          <p>A central plot device is a galaxy divided into zones, some of which higher intelligences cannot operate in, and so are run by ordinary species. While humans are usually pawns in a game they cannot understand, the story centers around a moment in which a conflict between the Powers is decided by something in one of these lower zones, giving humans a role to play. It feels like Vinge spent a lot of time vividly imagining a world of superintelligence, and what that might look like, and then tried to put a human story in, requiring these zones, a near magical unexplained artifact, and an exact chain of events. His inability to come up with a convincing story is all the more surprising, contrasted against the incredible creativity in world building. I don’t think there’s a contradiction. It is in fact very hard to imagine humans running the show in a world of extreme superintelligence.</p>
-        </details>
-      </li>
+      <li><a class="t" href="a-fire-upon-the-deep.html">A Fire Upon the Deep</a> <span class="a">Vernor Vinge</span></li>
       <li><span class="t">Liber Novus</span> <span class="a">C. G. Jung</span></li>
       <li><span class="t">On the Genealogy of Morals</span> <span class="a">Friedrich Nietzsche</span></li>
       <li><span class="t">The Art of War</span> <span class="a">Sun Tzu</span></li>
