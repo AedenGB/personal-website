@@ -11,16 +11,16 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face { font-family: "Inter"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --red: #e03c31; --grey: #6b6b6b; }
+:root { --red: #d1392e; --grey: #716b60; --ink: #33302b; --paper: #f6f2e7; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: #fff; color: #000; font: 400 15px/1.6 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.6 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 h1 { font-size: inherit; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--red); }
 a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 main { max-width: 46rem; margin: 0 auto; padding: 4.5rem 1.5rem 8rem; }
-header { border-bottom: 1px solid #000; padding-bottom: 1.5rem; font-weight: 700; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 1.5rem; font-weight: 700; }
 header::before { content: ""; display: block; width: 2.75rem; height: 0.55rem; background: var(--red); margin-bottom: 1.25rem; }
 article { margin-top: 6rem; display: grid; grid-template-columns: 8rem minmax(0, 1fr); }
 .year { grid-column: 1; color: var(--grey); font-variant-numeric: tabular-nums; }
@@ -36,6 +36,11 @@ h1 { font-weight: 700; }
   article { display: block; margin-top: 3.5rem; }
   .year { margin-bottom: 0.15rem; }
 }
+@font-face { font-family: "Courier Prime"; src: url("courier-prime.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+article { font-family: "Courier Prime", "Courier New", Courier, monospace; font-size: 15.5px; line-height: 1.5; }
+article h1 { font-weight: 400; text-decoration: underline; text-underline-offset: 0.18em; }
+.text p { margin-top: 1.5em; }
+.text .author { margin-top: 0; }
 </style>
 </head>
 <body>
