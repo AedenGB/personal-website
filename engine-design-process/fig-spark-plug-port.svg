@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<rect width="1600" height="1080" fill="#ffffff"/>
+<defs><pattern id="hEng" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="11" stroke="#1d1b18" stroke-width="1.5"/></pattern><pattern id="hPlug" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1d1b18" stroke-width="1.3"/></pattern><pattern id="hIns" patternUnits="userSpaceOnUse" width="9" height="9"><circle cx="2" cy="2" r="1.1" fill="#1d1b18"/><circle cx="6.5" cy="6.5" r="1.1" fill="#1d1b18"/></pattern></defs>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d1b18"/></marker><marker id="a0" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d1b18"/></marker></defs>
+<polygon points="742.4,388.6 742.4,263.0 1050.6,263.0 1109.6,203.6 1109.6,160.4 1228.8,160.4 1228.8,506.0 1109.6,506.0 1109.6,419.6 1071.8,419.6 1071.8,388.6" fill="url(#hEng)" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<polygon points="742.4,731.5 742.4,857.0 1050.6,857.0 1109.6,916.4 1109.6,959.6 1228.8,959.6 1228.8,614.0 1109.6,614.0 1109.6,700.4 1071.8,700.4 1071.8,731.5" fill="url(#hEng)" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<line x1="1101.6" y1="160.4" x2="1236.8" y2="160.4" stroke="#ffffff" stroke-width="5"/>
+<path d="M1101.6,160.4 q 22,-9 44,0 t 44,0 t 44,0" fill="none" stroke="#1d1b18" stroke-width="1.6"/>
+<line x1="1101.6" y1="959.6" x2="1236.8" y2="959.6" stroke="#ffffff" stroke-width="5"/>
+<path d="M1101.6,959.6 q 22,9 44,0 t 44,0 t 44,0" fill="none" stroke="#1d1b18" stroke-width="1.6"/>
+<polygon points="1163.5,452.0 1163.5,399.6 1201.8,399.6 1201.8,452.0" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1163.5,372.4 1163.5,320.0 1201.8,320.0 1201.8,372.4" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1163.5,292.7 1163.5,240.3 1201.8,240.3 1201.8,292.7" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1163.5,668.0 1163.5,720.4 1201.8,720.4 1201.8,668.0" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1163.5,747.6 1163.5,800.0 1201.8,800.0 1201.8,747.6" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1163.5,827.3 1163.5,879.7 1201.8,879.7 1201.8,827.3" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<polygon points="1047.5,476.3 1047.5,388.6 710.0,388.6 710.0,310.5 407.6,310.5 407.6,435.8 742.4,435.8 785.6,476.3" fill="url(#hPlug)" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<polygon points="1047.5,643.7 1047.5,731.5 710.0,731.5 710.0,809.5 407.6,809.5 407.6,684.2 742.4,684.2 785.6,643.7" fill="url(#hPlug)" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<polygon points="742.4,381.8 742.4,295.4 710.0,295.4 710.0,381.8" fill="#1d1b18" stroke="#1d1b18" stroke-width="1" stroke-linejoin="round" />
+<polygon points="742.4,738.2 742.4,824.6 710.0,824.6 710.0,738.2" fill="#1d1b18" stroke="#1d1b18" stroke-width="1" stroke-linejoin="round" />
+<polygon points="1036.7,519.5 1004.3,476.3 785.6,476.3 742.4,435.8 213.2,435.8 213.2,684.2 742.4,684.2 785.6,643.7 1004.3,643.7 1036.7,600.5" fill="#ffffff" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<polygon points="1036.7,519.5 1004.3,476.3 785.6,476.3 742.4,435.8 213.2,435.8 213.2,684.2 742.4,684.2 785.6,643.7 1004.3,643.7 1036.7,600.5" fill="url(#hIns)" stroke="#1d1b18" stroke-width="2.2" stroke-linejoin="round" />
+<polygon points="1077.2,543.8 213.2,543.8 213.2,511.4 72.8,511.4 72.8,608.6 213.2,608.6 213.2,576.2 1077.2,576.2" fill="#1d1b18" stroke="#1d1b18" stroke-width="1" stroke-linejoin="round" />
+<path d="M72.8,560.0 C 32.8,560.0 42.8,630.0 8.8,680.0" fill="none" stroke="#1d1b18" stroke-width="7" stroke-linecap="round"/>
+<polyline points="1077.2,543.8 1084.4,521.9 1100.4,526.9 1109.6,506.0" fill="none" stroke="#1d1b18" stroke-width="3.6" stroke-linejoin="bevel"/>
+<line x1="82.8" y1="560" x2="1262.8" y2="560" stroke="#1d1b18" stroke-width="1.2" stroke-dasharray="22 6 4 6"/>
+<line x1="1109.6" y1="969.6" x2="1109.6" y2="1012.6" stroke="#1d1b18" stroke-width="1.2"/>
+<line x1="1228.8" y1="969.6" x2="1228.8" y2="1012.6" stroke="#1d1b18" stroke-width="1.2"/>
+<line x1="1109.6" y1="1003.6" x2="1228.8" y2="1003.6" stroke="#1d1b18" stroke-width="1.6" marker-start="url(#a0)" marker-end="url(#a1)"/>
+<text x="1244.8" y="1011.6" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">wall 2.2 mm</text>
+<text x="1470.0" y="120.0" font-size="26" text-anchor="middle" fill="#1d1b18" font-weight="600">chamber</text>
+<line x1="1244.8" y1="203.6" x2="1244.8" y2="468.2" stroke="#1d1b18" stroke-width="2.2" marker-end="url(#a1)"/>
+<text x="1262.8" y="279.2" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">film of nitrous oxide</text>
+<text x="1262.8" y="307.2" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">on the wall, flowing</text>
+<text x="1262.8" y="335.2" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">from the injector</text>
+<text x="1088.0" y="70.0" font-size="23" text-anchor="end" fill="#1d1b18" font-weight="400">chamber wall, cut where it is</text>
+<text x="1088.0" y="98.0" font-size="23" text-anchor="end" fill="#1d1b18" font-weight="400">solid between cooling channels</text>
+<line x1="1092.0" y1="112.0" x2="1142.4" y2="203.6" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="1142.4" cy="203.6" r="4" fill="#1d1b18"/>
+<text x="1300.0" y="470.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">spark, about 0.9 mm, from</text>
+<text x="1300.0" y="498.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">the tip of the electrode to</text>
+<text x="1300.0" y="526.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">the rim of the flame hole</text>
+<line x1="1292.0" y1="530.0" x2="1093.8" y2="526.5" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="1093.8" cy="526.5" r="4" fill="#1d1b18"/>
+<text x="1300.0" y="596.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">pocket between the plug</text>
+<text x="1300.0" y="624.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">and the bottom of the port</text>
+<line x1="1292.0" y1="598.0" x2="1093.8" y2="592.4" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="1093.8" cy="592.4" r="4" fill="#1d1b18"/>
+<text x="1300.0" y="716.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">flame hole,</text>
+<text x="1300.0" y="744.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">2.0 mm across</text>
+<line x1="1292.0" y1="706.0" x2="1228.8" y2="614.0" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="1228.8" cy="614.0" r="4" fill="#1d1b18"/>
+<text x="250.0" y="150.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">plug body with 1/4-32 thread,</text>
+<text x="250.0" y="178.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">ground strap ground off</text>
+<line x1="470.0" y1="190.0" x2="559.2" y2="365.6" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="559.2" cy="365.6" r="4" fill="#1d1b18"/>
+<text x="727.0" y="222.0" font-size="23" text-anchor="middle" fill="#1d1b18" font-weight="400">copper gasket</text>
+<line x1="727.0" y1="232.0" x2="726.6" y2="311.6" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="726.6" cy="311.6" r="4" fill="#1d1b18"/>
+<text x="90.0" y="360.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">centre electrode</text>
+<line x1="230.0" y1="370.0" x2="332.4" y2="560.0" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="332.4" cy="560.0" r="4" fill="#1d1b18"/>
+<text x="40.0" y="770.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">lead from the 12 V</text>
+<text x="40.0" y="798.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">pulse module</text>
+<text x="236.0" y="856.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">insulator</text>
+<line x1="300.0" y1="832.0" x2="310.8" y2="662.6" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="310.8" cy="662.6" r="4" fill="#1d1b18"/>
+<text x="880.0" y="940.0" font-size="23" text-anchor="middle" fill="#1d1b18" font-weight="400">boss on the engine</text>
+<line x1="880.0" y1="914.0" x2="883.2" y2="808.4" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="883.2" cy="808.4" r="4" fill="#1d1b18"/>
+<text x="1300.0" y="800.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">cooling channels, dashed,</text>
+<text x="1300.0" y="828.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">turned into this plane.</text>
+<text x="1300.0" y="856.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">They pass either side of</text>
+<text x="1300.0" y="884.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">the flame hole, 1.0 mm</text>
+<text x="1300.0" y="912.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">from it and 0.5 mm</text>
+<text x="1300.0" y="940.0" font-size="23" text-anchor="start" fill="#1d1b18" font-weight="400">from the chamber.</text>
+<line x1="1292.0" y1="794.0" x2="1182.9" y2="773.8" stroke="#1d1b18" stroke-width="1.6"/>
+<circle cx="1182.9" cy="773.8" r="4" fill="#1d1b18"/>
+<text x="40.0" y="1050.0" font-size="22" text-anchor="start" fill="#3d3a34" font-weight="400">Schematic. The plug's dimensions were not measured.</text>
+</svg>

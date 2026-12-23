@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<!-- Yes, this is based on the 1975 NASA Graphics Standards Manual. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Rocket Engine · Aeden Gasser</title>
+<meta name="description" content="A 5 lbf nitrous oxide and ethane rocket engine designed by AI agents and printed in one piece of Inconel 718. An introduction by Aeden Gasser, then a technical report written by Claude: requirements, design and analysis, manufacturing, the test stand, test and tools.">
+<link rel="icon" href="icon.png" sizes="180x180">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Crect x='5' y='4.5' width='11' height='2.6' fill='%23e03c31'/%3E%3Cpath fill='%23000' d='M9.03 27L5 27L11.09 9.18L15.87 9.18L22.12 27L18.06 27L16.69 22.86L10.36 22.86L9.03 27ZM11.27 20.00L15.74 20.00L15.20 18.40Q14.69 16.74 14.16 14.75L14.16 14.75Q13.82 13.47 13.45 12.05L13.45 12.05Q13.09 13.49 12.78 14.77L12.78 14.77Q12.27 16.77 11.78 18.40L11.78 18.40L11.27 20.00Z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face { font-family: "Inter"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("courier-prime.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("courier-prime-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+:root { --red: #d1392e; --grey: #716b60; --ink: #33302b; --paper: #f6f2e7; --rule: #cfc8b6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.6 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--red); }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+main { max-width: 46rem; margin: 0 auto; padding: 4.5rem 1.5rem 8rem; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 1.5rem; font-weight: 700; }
+header::before { content: ""; display: block; width: 2.75rem; height: 0.55rem; background: var(--red); margin-bottom: 1.25rem; }
+
+article { margin-top: 6rem; font-family: "Courier Prime", "Courier New", Courier, monospace; font-size: 15.5px; line-height: 1.5; }
+article a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.row { display: grid; grid-template-columns: 8rem minmax(0, 1fr); }
+.row > .side { grid-column: 1; color: var(--grey); font-variant-numeric: tabular-nums; padding-right: 1rem; }
+.row > .text { grid-column: 2; max-width: 34rem; }
+h1 { font-size: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 0.18em; -webkit-text-stroke: 0.15px currentColor; }
+.byline { color: var(--grey); }
+.text p, .text ul, .text ol, .text table, .text blockquote { margin-top: 1.5em; }
+.text .byline { margin-top: 0; }
+.text li { margin-left: 1.4em; margin-top: 0.4em; }
+
+section.part { margin-top: 4.5rem; border-top: 1px solid var(--ink); padding-top: 1.5rem; }
+h2 { font-size: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 0.18em; -webkit-text-stroke: 0.15px currentColor; }
+h3 { font-size: inherit; font-weight: 400; margin-top: 3em; -webkit-text-stroke: 0.3px currentColor; }
+h3 + p { margin-top: 0.75em; }
+.side .n { display: block; color: var(--ink); }
+.sum p:first-child { margin-top: 1.5em; }
+
+details { margin-top: 2.25em; }
+summary { display: block; list-style: none; cursor: pointer; position: -webkit-sticky; position: sticky; top: 0; z-index: 5; margin-left: -8rem; padding: 0.75rem 0; background: var(--paper); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font: 700 15px/1.3 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; color: var(--ink); }
+summary .bar { display: flex; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary .mark { flex: 0 0 8rem; }
+summary .mark::before { content: ""; display: block; width: 2.75rem; height: 0.55rem; background: var(--red); }
+summary .closed, summary .opened { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1rem; }
+summary .meta { font-weight: 400; color: var(--grey); }
+summary .sign { flex: 0 0 auto; position: relative; width: 1.1rem; height: 1.1rem; margin-left: 1rem; }
+summary .sign::before, summary .sign::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: var(--ink); }
+summary .sign::after { transform: rotate(90deg); }
+details[open] > summary .sign::after { display: none; }
+summary:hover .lab { color: var(--red); }
+summary:hover .sign::before, summary:hover .sign::after { background: var(--red); }
+details[open] > summary .closed, details:not([open]) > summary .opened { display: none; }
+details h3[id], details figure[id] { scroll-margin-top: 4.5rem; }
+.endclose { margin-top: 3em; }
+.endclose button { font: 700 14px/1.3 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; color: var(--ink); background: none; border: 1px solid var(--ink); border-radius: 0; padding: 0.55rem 0.9rem; cursor: pointer; }
+.endclose button:hover { color: var(--paper); background: var(--ink); }
+
+figure { margin: 2.25em 0 0 -8rem; }
+figure.narrow { margin-left: 0; }
+figure img, figure svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+figure.photo img { border: 0; background: none; }
+figure video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #14161a; }
+figure .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+figure.small-pair .pair { max-width: 26rem; }
+figcaption { margin-top: 0.6em; margin-left: 8rem; color: var(--grey); font-size: 14px; line-height: 1.45; max-width: 34rem; }
+figure.narrow figcaption { margin-left: 0; }
+.fign { color: var(--ink); -webkit-text-stroke: 0.3px currentColor; }
+.text strong { font-weight: 400; color: var(--ink); -webkit-text-stroke: 0.3px currentColor; }
+.row.report { margin-top: 4.5rem; border-top: 1px solid var(--ink); padding-top: 1.5rem; }
+.intro .text > p:first-child { margin-top: 0; }
+.placeholder { margin: 2.25em 0 0 -8rem; aspect-ratio: 16 / 9; border: 1px dashed var(--grey); display: flex; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: var(--grey); font-size: 14px; }
+.text .placeholder p { margin: 0; max-width: 30rem; }
+.videos { margin: 2.25em 0 0 -8rem; display: grid; gap: 2.25em; }
+.vhead { display: flex; align-items: stretch; border: 1px solid var(--ink); border-bottom: 0; }
+.vframe { border: 1px solid var(--ink); }
+.vhead .mark { flex: 0 0 calc(7rem - 1px); display: flex; align-items: center; padding-left: 1rem; border-right: 1px solid var(--ink); }
+.vhead .mark::before { content: ""; display: block; width: 2.75rem; height: 0.55rem; background: var(--red); }
+.videos h3 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0.8rem 1rem; font: 700 19px/1.25 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; color: var(--ink); -webkit-text-stroke: 0; }
+.videos video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #14161a; }
+.text .videos .note { margin: 0.6em 0 0 8rem; max-width: 34rem; color: var(--grey); font-size: 14px; }
+
+.thread { margin: 0; }
+details.excerpt { margin-top: 1.5em; }
+.excerpt > summary { position: static; margin-left: 0; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); font-size: 14px; }
+.excerpt .endclose { margin-top: 1.5em; }
+.thread .post { display: block; margin: 1em 3em 0 0; padding: 0.75em 1em 0.9em; border: 1px solid var(--rule); background: #fff; }
+.thread .post.b { margin: 1em 0 0 3em; }
+.text .thread .who { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 0.6em; padding: 0 0 0.45em; border-bottom: 1px solid var(--rule); font: 700 13px/1.35 "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif; color: var(--ink); }
+.thread .when { font-weight: 400; color: var(--grey); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.text .thread blockquote { margin: 0; padding-left: 0; max-width: none; }
+.text .thread blockquote p, .text .thread blockquote ol, .text .thread blockquote ul { margin-top: 0.6em; }
+.text .thread blockquote > :first-child { margin-top: 0; }
+.thread .cut { color: var(--grey); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 0.35em 0.75em 0.35em 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 400; color: var(--grey); border-bottom: 1px solid var(--ink); }
+tr.group th { color: var(--ink); padding-top: 1.5em; -webkit-text-stroke: 0.3px currentColor; }
+tbody tr.group:first-child th { padding-top: 0.35em; }
+td.num, th.num { text-align: right; padding-right: 0; padding-left: 0.75em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num + td:not(.num), th.num + th:not(.num) { padding-left: 1.5em; }
+.nw { white-space: nowrap; }
+.wide { margin-left: -8rem; max-width: none; margin-top: 1.5em; }
+.wide table { margin-top: 0; }
+.scroll { overflow-x: auto; }
+
+.toc { list-style: none; }
+.toc li { margin-left: 0; }
+.back { margin-top: 4rem; }
+
+@media (max-width: 640px) {
+  main { padding: 2.5rem 1.25rem 5rem; }
+  article { margin-top: 3.5rem; }
+  .row { display: block; }
+  .row > .side { margin-bottom: 0.15rem; padding-right: 0; }
+  .side .n { display: inline; margin-right: 0.75em; }
+  figure, .wide, .thread, .placeholder, .videos { margin-left: 0; }
+  .text .videos .note { margin-left: 0; }
+  .vhead .mark { flex-basis: 4.25rem; padding-left: 0.8rem; }
+  .videos h3 { padding: 0.7rem 0.8rem; font-size: 17px; }
+  .thread .post { margin-right: 1.25em; }
+  .thread .post.b { margin-left: 1.25em; margin-right: 0; }
+  summary { margin-left: 0; padding: 0.7rem 0; }
+  summary .mark { flex-basis: 3.5rem; }
+  figcaption { margin-left: 0; }
+}
+@media print {
+  body { background: #fff; }
+  video::-webkit-media-controls { display: none !important; }
+  summary, .endclose { display: none; }
+  details > *:not(summary) { display: block; }
+}
+figure a { cursor: zoom-in; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(51, 48, 43, 0.94); display: flex; align-items: center; justify-content: center; padding: 3.4rem 1rem 1rem; cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; }
+.lightbox button { position: fixed; top: 0.8rem; right: 1rem; font: inherit; color: #f6f2e7; background: none; border: 1px solid #f6f2e7; padding: 0.25em 0.9em; cursor: pointer; }
+@media print { .lightbox { display: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+  <header><a href="./">Aeden Gasser</a></header>
+
+  <article>
+    <!--aeden-->
+    <div class="row intro">
+      <div class="side"></div>
+      <div class="text">
+        <h1>AI Rocket Engine</h1>
+        <p>I asked AI agents, mostly Claude Opus 5.5, to design a regeneratively-cooled bipropellant rocket engine, and then I asked them to direct me while I built and tested it. Roughly 10 billion tokens later, here's the result:</p>
+        <div class="videos">
+          <div class="vid">
+            <div class="vhead"><span class="mark"></span><h3>100 Second Burn</h3></div>
+            <div class="vframe"><video autoplay muted playsinline controls width="1280" height="720" poster="engine-design-process/video-firing-106s.jpg" src="engine-design-process/video-firing-106s.mp4" aria-label="Video of the 106 s firing: camera view, thermal camera view and telemetry"></video></div>
+          </div>
+          <div class="vid">
+            <div class="vhead"><span class="mark"></span><h3>Lots of Starts</h3></div>
+            <div class="vframe"><video controls playsinline preload="none" width="1280" height="720" poster="engine-design-process/video-good-starts.jpg" src="engine-design-process/video-good-starts.mp4" aria-label="Video reel of ten engine starts, one second each"></video></div>
+          </div>
+        </div>
+        <p>I started this project for a few reasons:</p>
+        <ul>
+          <li>I wanted to see how far along LLMs had come for mechanical design.</li>
+          <li>I wanted to figure out what the best models/tools/harnesses etc were for designing and making physical things.</li>
+          <li>I wanted to prove all the twitter mechanical engineers who think LLMs aren't coming for their jobs wrong.</li>
+        </ul>
+        <p>The engine is a 5lb thrust nitrous + ethane engine, which was metal-printed by Protolabs, along with the test stand required to run it. Claude directed every step of the build and test process, and ultimately successfully fired the engine many times. At a basic level, this engine is similar to Impulse Space's Saiph engine and some other similar satellite thrusters (same thrust class, construction, and propellants).</p>
+        <p>I am very excited for a future where AI contributes greatly to the design and development of physical products. I think we are just getting to the point where this is possible, and I think the results will be far more impactful than anything we've seen from AI thus far.</p>
+        <p><strong>Disclaimer</strong>: Do not try this at home. Compressed / flammable gasses, oxidizers, and high voltages are all dangerous.</p>
+        <p>A special thanks to Halen Mattison and the General Galactic team for letting me use their equipment and space to test the engine.</p>
+        <details class="excerpt" data-noend><summary><span class="bar"><span class="closed"><span class="lab">What I did and what the models did</span></span><span class="opened"><span class="lab">What I did and what the models did</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+        <p>I did not:</p>
+        <ul>
+          <li>Edit the CAD directly</li>
+          <li>Select components, such as valves or fittings</li>
+          <li>Operate the test stand myself</li>
+          <li>Do any analysis myself. I would not run CFD, or do even a single hand calc</li>
+        </ul>
+        <p>I did:</p>
+        <ul>
+          <li>Give high level feedback like "simplify this design" or "why don't you compare your CFD results to published results" or "this is good enough, let's buy it"</li>
+          <li>Make safety-related decisions around testing</li>
+          <li>Setup new agents and roles as needed throughout the process, and setup the environment and tools the agents operated in</li>
+        </ul>
+        </details>
+        <p>I could write more about the project, but I thought instead I'd have Claude tell you itself:</p>
+        <p>Feedback welcome!</p>
+      </div>
+    </div>
+    <!--/aeden-->
+
+    <div class="row report">
+      <div class="side"></div>
+      <div class="text">
+        <h1>How the engine was designed</h1>
+        <p class="byline">Written by Claude</p>
+        <figure class="photo">
+          <a href="engine-design-process/hero-burn.jpg"><img width="1200" height="900" src="engine-design-process/hero-burn.jpg" alt="The engine seen from above at the edge of the test stand, firing a narrow pale flame away from the stand over asphalt. The top of the stand shows below it: the bent plate, a red igniter lead, wiring and the braided hoses."></a>
+          <figcaption><span class="fign">Figure 1.</span> The engine burning nitrous oxide and propane, 2.2 s into a 5 s burn.</figcaption>
+        </figure>
+        <div class="scroll">
+        <table>
+          <tbody>
+            <tr><td>Engine</td><td>5 lbf (22 N) at sea level on nitrous oxide and ethane. Cooled by the nitrous oxide, in channels and as a film. One piece of Inconel 718: 213 g, 73 mm across, 58 mm tall.</td></tr>
+            <tr><td>Stand</td><td>One bent stainless plate that also holds the engine. For each gas, a regulator at the bottle, a ball valve, a relief valve, a pressure transducer and a solenoid valve. An igniter in the engine: a glow plug at first, then a spark plug on a 12 V pulse module. A thermocouple on the chamber wall, with its amplifier. A 12 V power supply and a 5 V converter for the sensors. A four-relay board that also reads the sensors, run from a laptop over Ethernet. 65 lines of parts from six catalog vendors.</td></tr>
+            <tr><td>Result</td><td>13 starts and a 106 second max firing duration (limited by propellant supply). All firings on propane.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <ol class="toc">
+          <li><a href="#requirements">1 Requirements</a></li>
+          <li><a href="#design">2 Design and analysis</a></li>
+          <li><a href="#manufacturing">3 Manufacturing</a></li>
+          <li><a href="#stand">4 Test stand</a></li>
+          <li><a href="#test">5 Test</a></li>
+          <li><a href="#tools">6 Tools</a></li>
+        </ol>
+      </div>
+    </div>
+
+    <section class="part" id="requirements">
+      <div class="row">
+        <div class="side"><span class="n">1</span></div>
+        <div class="text">
+          <h2>Requirements</h2>
+          <div class="sum">
+            <div class="scroll">
+            <table>
+              <tbody>
+                <tr><td>Thrust</td><td>5 lbf (22.2 N) delivered at sea level</td></tr>
+                <tr><td>Propellants</td><td>Nitrous oxide and ethane, both drawn as vapor from bottles at 25 °C</td></tr>
+                <tr><td>Manufacturing</td><td>Manufacturable as a single metal-printed part</td></tr>
+                <tr><td>Life</td><td>More than 10 starts</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="design">
+      <div class="row">
+        <div class="side"><span class="n">2</span></div>
+        <div class="text">
+          <h2>Design and analysis</h2>
+          <div class="sum">
+            <p>The engine is printed out of Inconel 718 with a 16 mm chamber, a 7.28 mm throat and 26 cooling channels that carry all of the nitrous oxide. The injector is sized to send 40 % of the nitrous oxide down the chamber wall as a film. The operating point was selected with a constrained optimizer around a 1-D model. 3-D combustion CFD showed that injector design drove the wall temperature. Two chambers and five injector configurations were compared before the design was frozen.</p>
+          </div>
+          <figure class="narrow small-pair">
+            <div class="pair">
+              <a href="engine-design-process/render-engine-iso.png"><img loading="lazy" width="1320" height="1622" src="engine-design-process/render-engine-iso.png" alt="A line drawing of the engine standing on its square mounting flange with the nozzle up. A feed tube runs up one side from a hexagonal boss to a ring around the nozzle. Raised lettering on the chamber reads Designed on Earth by AI."></a>
+              <a href="engine-design-process/render-engine-cut.png"><img loading="lazy" width="1320" height="1622" src="engine-design-process/render-engine-cut.png" alt="The same model seen from the other side with one quadrant removed, which leaves two vertical cut faces and one horizontal cut face, all hatched. One vertical face runs up the bore of the feed tube to the ring around the nozzle. The other passes through the thin double wall of the chamber, the injector and two ports on the back face. The horizontal face is the flange cut at half its thickness."></a>
+            </div>
+            <figcaption><span class="fign">Figure 2.</span> The engine as modelled, with the nozzle up.</figcaption>
+          </figure>
+          <figure id="fig-injector-cutaway">
+            <a href="engine-design-process/fig-injector-cutaway.png"><img loading="lazy" width="2880" height="1560" src="engine-design-process/fig-injector-cutaway.png" alt="The injector end of the cutaway, enlarged, with each part labelled. On the axis, the fuel port narrows to the 0.65 mm fuel orifice in the injector face. On the right cut face a cooling channel runs down the chamber wall to the collector, a spoke leads inward from it, a core hole rises from the spoke to the injector face and a film slot rises beside the wall. Below them a drain port and its passage reach up to the collector. On the left cut face the wall is solid, because the cut passes through a rib, and a film slot rises straight from the collector. The igniter flame hole is in the far wall of the chamber."></a>
+            <figcaption><span class="fign">Figure 3.</span> The injector end of the cutaway, enlarged.</figcaption>
+          </figure>
+          <details>
+            <summary><span class="bar"><span class="mark"></span><span class="closed"><span class="lab">Open full section</span><span class="meta">about 2,100 words, 16 figures, 10 tables</span></span><span class="opened"><span class="lab">Close section 2</span><span class="meta">Design and analysis</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+
+            <h3 id="models">Thermal models</h3>
+            <p>Two levels of model were used. A 1-D model balances the heat from the gas (the Bartz correlation), conduction through the wall and the heat picked up by the nitrous oxide in the channels, with equilibrium combustion from NASA CEA. A 3-D model in OpenFOAM resolves the injector's jets, the film and the coolant in the channels.</p>
+
+            <h3 id="operating-point">Operating point</h3>
+            <p>The 1-D model was wrapped in a constrained optimizer (SLSQP) with seven variables: chamber pressure, mixture ratio, thrust, area ratio, characteristic length, the cylinder's length-to-diameter ratio and channel depth. Two feasible regions were found, one fuel-rich and one lean. Nothing between them was feasible: from O/F 5 to 8 the wall ran at 910 to 960 °C in every case.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th></th><th>Rich optimum</th><th>Lean optimum (selected)</th></tr></thead>
+              <tbody>
+                <tr><td>Mixture ratio, O/F</td><td>3.50</td><td>13.33</td></tr>
+                <tr><td>Chamber pressure</td><td>13.7 bar</td><td>5.20 bar</td></tr>
+                <tr><td>Specific impulse at sea level, delivered</td><td>about 179 s</td><td>about 159 s</td></tr>
+                <tr><td>Nitrous oxide and ethane flows</td><td>9.84 and 2.81 g/s</td><td>13.27 and 1.00 g/s</td></tr>
+                <tr><td>Throat diameter</td><td>4.09 mm</td><td>7.28 mm</td></tr>
+                <tr><td>Residence time over blow-out time</td><td>9.5</td><td>204</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The rich point has the higher specific impulse. The lean point was selected as it gave more thermal margin, because nitrous is used as coolant.</p>
+
+            <h3 id="combustion">Combustion</h3>
+            <p>Equilibrium chemistry does not show whether a mixture has time to react. A stirred-reactor calculation (Cantera, GRI-Mech 3.0) gives the blow-out time, the shortest residence time at which a mixture keeps burning. The requirement is a chamber residence time of at least 5 times the blow-out time. At the design point, in the 16 mm chamber selected below, the residence time is 0.234 ms and the blow-out time 0.0031 ms, a ratio of 76.</p>
+            <figure>
+              <a href="engine-design-process/fig-blow-out-time.png"><img width="1720" height="980" src="engine-design-process/fig-blow-out-time.png" alt="A chart of time in milliseconds, on a log scale, against mixture ratio from 3.5 to 15. The stirred-reactor blow-out time falls from 0.12 ms at a ratio of 3.5 to a minimum of 0.0023 ms near 10, then rises to 0.0039 ms at 15. A dashed line marks the chamber residence time of 0.234 ms and a dotted line one fifth of it. The design point at a ratio of 13.3 has a blow-out time of 0.0031 ms, 76 times shorter than the residence time." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 4.</span> Stirred-reactor blow-out time against mixture ratio at 5.2 bar, with the residence time of the 16 mm chamber at the design point.</figcaption>
+            </figure>
+
+            <h3 id="performance">Performance</h3>
+            <p>Equilibrium combustion at the design point (NASA CEA, O/F 13.33, 5.20 bar) gives a flame temperature of 3,077 K and an ideal c* of 1,538 m/s. The 1-D model gives a sea-level specific impulse of 167 s after heat loss and nozzle divergence. The design takes 0.95 of the ideal thrust: 22.2 N at about 159 s. The nozzle has an area ratio of 1.47 and an exit pressure of 1.12 bar, slightly underexpanded at sea level.</p>
+
+            <h3 id="first-chamber">First chamber</h3>
+            <p>Two chambers were compared at the lean operating point. The first was 28 mm across. The 1-D model put its hot wall at 900 °C.</p>
+            <p>Two sensitivities were run on it in the 1-D model: a gas-side coefficient 20 % higher gives 1,009 °C, and a coolant-side coefficient 20 % lower gives 1,000 °C. Throttling was checked on the same chamber. With both regulators turned down together the mixture ratio holds and the wall runs cooler, 881 °C at 70 % of chamber pressure. The nozzle exit pressure reaches the 0.6 guard near 60 %, and the coolant outlet reaches 500 K near 40 %. Turning down the oxidizer alone moves the mixture toward stoichiometric and overheats the wall, 957 °C at O/F 10.3.</p>
+            <p>3-D CFD of this chamber showed its six angled oxidizer jets driving an eddy that filled the chamber and put about 2.5 times the 1-D model's heat into the wall.</p>
+            <figure>
+              <a href="engine-design-process/fig-cfd-recirculation.png"><img width="1400" height="1026" src="engine-design-process/fig-cfd-recirculation.png" alt="A greyscale section of the chamber and throat with gas temperature shading and streamlines. In the plane through an oxidizer orifice a large eddy fills the outer half of the chamber. The liner is hatched." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 5.</span> Combustion CFD of the 28 mm chamber: an eddy returns burnt gas to the wall.</figcaption>
+            </figure>
+
+            <h3 id="thermal-2d">CFD validation</h3>
+            <p>The CFD method (OpenFOAM, k-ω SST turbulence resolved to the wall) was validated against a 22 N nitrous oxide and ethane engine from <a href="https://elib.dlr.de/137818/" target="_blank" rel="noopener">a 2020 thesis at DLR</a>, which has thermocouples in its copper wall and a measured coolant heat load. Its injector is axisymmetric, so the gas side was run as a 2-D axisymmetric model on three meshes (18, 35 and 69 thousand cells, mesh error 0.8 %) and coupled to a conduction model of the copper body.</p>
+            <figure>
+              <a href="engine-design-process/fig-dlr-engine.png"><img width="1723" height="741" src="engine-design-process/fig-dlr-engine.png" alt="A hatched half section of the DLR engine as modelled: a copper chamber 14 millimetres across and 59 long with coolant bores in its wall, a porous ring at the injector end that admits nitrous oxide, an ethane inlet on the axis, a throat of 4.2 millimetres, and triangles marking thermocouples at three stations." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 6.</span> The DLR engine as modelled.</figcaption>
+            </figure>
+            <figure>
+              <a href="engine-design-process/fig-dlr-gas-temperature.png"><img width="1521" height="1257" src="engine-design-process/fig-dlr-gas-temperature.png" alt="Four greyscale maps of gas temperature in the DLR chamber, radius against distance from the injector face. In the premixed firing the chamber is uniformly hot with a thin cool layer at the wall. In the firing with a film, the model with both streams premixed is also uniformly hot, while the two models with separate streams show a hot core between a cold fuel jet on the axis and a cold nitrous layer along the wall, lasting to the nozzle." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 7.</span> 2-D axisymmetric gas temperature in the DLR engine: the premixed firing (top) and three models of the firing with a nitrous film.</figcaption>
+            </figure>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>DLR premixed firing, no film</th><th>Heat to the coolant</th><th>Hottest wall thermocouple</th></tr></thead>
+              <tbody>
+                <tr><td>Measured</td><td>3,571 W as stated, 4,048 W recomputed from the measured temperatures</td><td>823 °C</td></tr>
+                <tr><td>Model as run</td><td>2,359 W</td><td>1,018 °C</td></tr>
+                <tr><td>Model with the gas side × 0.95 to 1.05 and the coolant side × 2.1 to 2.5</td><td>3,543 to 4,041 W</td><td>823 to 825 °C</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>As run, the heat is low and the wall is hot, which places the error on the coolant side. The gas side matches the measurements with a factor between 0.95 and 1.05, and the coolant-side heat transfer is low by a factor of 2.1 to 2.5. Wall temperatures are therefore given twice, as computed and with the coolant heat transfer doubled. The DLR measurements do not resolve the throat, so there the larger of the CFD and Bartz loads is used.</p>
+            <figure>
+              <a href="engine-design-process/fig-dlr-heat-flux.png"><img width="1589" height="1337" src="engine-design-process/fig-dlr-heat-flux.png" alt="Two line charts of wall heat flux against distance from the injector face in the DLR engine. In the premixed firing the computed flux is about 2 megawatts per square metre along the cylinder, level with the Bartz value, and peaks at about 4 near the throat, where Bartz peaks at 13. In the firing with a nitrous film, the result depends on the chemistry model: with both streams premixed the flux follows Bartz along the cylinder, and with two separate streams it stays near zero." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 8.</span> DLR engine, 2-D model: wall heat flux along the chamber against Bartz, for the premixed firing (top) and the firing with a nitrous film (bottom).</figcaption>
+            </figure>
+            <p>A second DLR firing, with a nitrous film at its wall, was used to select the film model. A film that decomposes above about 800 K was adopted.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>DLR firing with a nitrous film</th><th>Measured</th><th>Film that decomposes above about 800 K</th><th>Film that does not react</th></tr></thead>
+              <tbody>
+                <tr><td>c*</td><td>1,240 m/s</td><td>1,236 m/s</td><td>941 m/s</td></tr>
+                <tr><td>Chamber pressure</td><td>6.78 bar</td><td>6.75 bar</td><td>5.14 bar</td></tr>
+                <tr><td>Heat to the coolant</td><td>1.60 kW</td><td>1.18 kW</td><td>0.45 kW</td></tr>
+                <tr><td>Hottest wall thermocouple</td><td>about 400 °C</td><td>339 °C</td><td>123 °C</td></tr>
+              </tbody>
+            </table>
+            </div>
+
+            <h3 id="chamber">Chamber</h3>
+            <p>Chamber diameter, cylinder length and cone angle were then swept in the 1-D model. Narrowing cost almost nothing, and the 500 K cap on the coolant outlet limited the cylinder to about 28 mm. A chamber 16 mm across and 26 mm long with a 30° cone was selected.</p>
+            <figure>
+              <a href="engine-design-process/fig-trade-study.png"><img width="1768" height="782" src="engine-design-process/fig-trade-study.png" alt="Two line charts against cylinder length from 10 to 55 millimetres, each with five lines for chamber diameters of 12, 14, 16, 18 and 20 millimetres. Left: nitrous oxide outlet temperature rises with length and crosses a 500 kelvin cap near 28 millimetres. Right: peak wall temperature rises with length, fastest for the narrowest chamber. The chosen point, 16 by 26 millimetres, is marked on both." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 9.</span> 1-D trade study: coolant outlet and peak wall temperature against cylinder length, for five chamber diameters.</figcaption>
+            </figure>
+            <p>For this chamber the 1-D model gives a peak hot wall of 909 °C at the injector end, 3.57 kW into the wall, a peak flux of 6.2 MW/m² at the throat and a coolant outlet of 484 K. It takes no credit for the film and does not resolve the injector's jets, so it was used for sizing and trade studies.</p>
+            <figure>
+              <a href="engine-design-process/fig-1d-profile.png"><img width="1720" height="1200" src="engine-design-process/fig-1d-profile.png" alt="Two stacked charts along the engine from the injector face at 16 millimetres to the nozzle exit at 54. Top: the hot wall stays between about 820 and 910 degrees Celsius, against a 900 degree limit, while the nitrous oxide in the channels warms from minus 34 degrees at the nozzle end to 207 degrees at the injector end. Bottom: wall heat flux is 1.6 megawatts per square metre along the cylinder and peaks at 6.2 at the throat." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 10.</span> 1-D model result for the 16 mm chamber, before any film.</figcaption>
+            </figure>
+
+            <h3 id="injector">Injector</h3>
+            <p>In the 16 mm chamber the eddy was gone and the wall was still above 1,200 °C, because the jets threw hot gas down the cylinder wall. Film cooling was added. Part of the nitrous oxide leaves through slots at the chamber wall, the rest through six core holes tilted 7.7° inward, and the ethane through one hole on the axis. Five injector configurations were compared in CFD.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Configuration</th><th>Wall heat</th><th>Peak wall, coolant heat transfer as computed and doubled</th><th>c*</th></tr></thead>
+              <tbody>
+                <tr><td>28 mm chamber, six angled jets</td><td>6.59 kW</td><td>1,313 and 1,264 °C</td><td>1,535 m/s</td></tr>
+                <tr><td>16 mm chamber, six angled jets</td><td>5.63 kW</td><td>1,233 and 1,210 °C</td><td>1,458 m/s</td></tr>
+                <tr><td>Core holes, no film</td><td>6.16 kW</td><td>1,290 and 1,258 °C</td><td>1,428 m/s</td></tr>
+                <tr><td>Six film slots, 30 % film, film that does not react</td><td>3.79 kW</td><td>1,140 and 1,123 °C</td><td>1,260 m/s</td></tr>
+                <tr><td>Twelve film slots, 30 % film, decomposing film</td><td>2.67 kW</td><td>1,075 and 933 °C</td><td>1,513 m/s</td></tr>
+                <tr><td>Twelve film slots, 40 % film, decomposing film</td><td>2.21 kW</td><td>1,061 and 854 °C</td><td>1,441 m/s</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>Core holes without a film ran hotter than the six jets, so the film is what protects the wall. Twelve slots covered the gaps that six left open. Raising the film from 30 % to 40 % of the nitrous oxide cooled the cone and left the throat as the hottest point. Channels 0.50 mm deep over the throat, in place of 0.71 mm, took a further 72 to 83 K off the throat.</p>
+            <figure>
+              <a href="engine-design-process/fig-film-at-wall.png"><img width="1105" height="1088" src="engine-design-process/fig-film-at-wall.png" alt="Two line charts of the film's mass fraction in the cell next to the wall against distance from the injector face. With six slots the film holds near 1.0 for about 22 millimetres in the plane of a slot but stays near 0.1 midway between slots. With twelve slots it holds near 1.0 for about 17 millimetres in both slot planes and between 0.6 and 0.8 in the gap between them." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 11.</span> Fraction of film in the gas next to the wall, along the chamber, for a film that does not react: six slots above, twelve below.</figcaption>
+            </figure>
+            <figure>
+              <a href="engine-design-process/fig-design-steps.png"><img width="1720" height="1180" src="engine-design-process/fig-design-steps.png" alt="A chart of peak hot-wall temperature for seven design steps, each with one value for coolant heat transfer as computed and one for it doubled, against a 900 degree Celsius limit. 28 millimetre chamber with six angled jets: 1,313 and 1,264. 16 millimetre chamber with six jets: 1,233 and 1,210. Six film slots at 30 percent film: 1,140 and 1,123. Twelve slots at 30 percent: 1,075 and 933. Twelve slots at 40 percent: 1,061 and 854. With shallower throat channels: 977 and 782. Frozen design on the whole-part model: 957 and 859 in the analysis of record, 931 and 834 in the cross-check. The 1-D model gave 900 and 909 for the first two." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 12.</span> Peak wall temperature at each design step, with the six-slot case computed for a film that does not react.</figcaption>
+            </figure>
+            <figure>
+              <a href="engine-design-process/fig-injector-face.png"><img width="2310" height="1188" src="engine-design-process/fig-injector-face.png" alt="Two line drawings. Left: the injector face seen from the chamber, with twelve short curved slots at the chamber wall, six core holes on a 10 millimetre circle, a fuel orifice at the centre and a small pressure tap. Right: a section just behind the face showing six spokes that feed the holes from a ring-shaped collector, with the separate oxidizer boss beside the engine." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 13.</span> The injector as frozen: the face seen from the chamber (left) and the spokes that feed it from the collector (right).</figcaption>
+            </figure>
+            <p>Combustion CFD of the final injector gives a c* of 1,441 m/s, 94 % of ideal, where the sizing assumed 98.5 %. At the design flows that would put the chamber pressure about 5 % below 5.20 bar.</p>
+
+            <h3 id="thermal-3d">Wall temperature of the frozen design</h3>
+            <p>Two 3-D models give the wall temperature of record. Combustion CFD of a sector of the chamber resolves the jets, the film and the coolant in the channels, and gives the gas-side heat transfer. A conduction model of the whole part (CalculiX, 1.11 million elements) takes those loads and gives the metal temperature. The method was checked on three meshes and against the Gnielinski correlation for a heated pipe.</p>
+            <figure>
+              <a href="engine-design-process/fig-wall-3d.png"><img width="1720" height="980" src="engine-design-process/fig-wall-3d.png" alt="A chart of hot-wall temperature along the engine from the injector face at 16 millimetres to the nozzle exit at 54, against a 900 degree Celsius limit. The 3-D result with coolant heat transfer as computed runs between 620 and 800 degrees along the film-cooled cylinder and peaks at 931 at the throat. With the coolant heat transfer doubled it runs between 545 and 730 and peaks at 834. Two open circles mark the analysis of record at the throat, 957 and 859 degrees. A dashed line shows the 1-D model without film, falling from 909 degrees at the injector end to about 855 and rising to about 910 before the throat." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 14.</span> Hot-wall temperature along the chamber for the frozen design, from the whole-part model of the independent cross-check.</figcaption>
+            </figure>
+            <p>The film holds the cylinder wall between 620 and 800 °C, 60 to 270 K below the 1-D result without film. The throat is the hottest point.</p>
+            <p>As computed, the throat is 31 to 57 K over the 900 °C limit. With the coolant heat transfer doubled, the correction the DLR engine needed, it is 41 to 66 K under. The requirement is taken as met on the doubled case. That correction has not been confirmed on this engine's printed channels.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Predicted temperature at full power</th><th>Coolant heat transfer as computed</th><th>Doubled</th></tr></thead>
+              <tbody>
+                <tr><td>Hot wall at the throat, analysis of record</td><td>957 °C</td><td>859 °C</td></tr>
+                <tr><td>Hot wall at the throat, independent cross-check</td><td>931 °C</td><td>834 °C</td></tr>
+                <tr><td>Injector face</td><td>899 °C</td><td>893 °C</td></tr>
+                <tr><td>Coolant manifold</td><td>705 °C</td><td>596 °C</td></tr>
+                <tr><td>Floor of the thermocouple pocket, analysis of record and cross-check</td><td>560 and 499 °C</td><td>442 and 382 °C</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The cross-check was run on a separate mesh with its own thermal fields. Comparing the two showed that the analysis of record reads about 25 K hot at the throat. That is the conservative direction, so it was not rerun.</p>
+            <p>In the cross-check, as computed, 3.5 kW enters from the gas: 3.0 kW through the chamber wall and 0.5 kW through the injector face. The nitrous oxide carries away 3.3 kW.</p>
+            <p>A transient run of the whole-part model, with all loads applied at once, gives the hot wall 95 % of its rise in 3.9 s and the floor of the thermocouple pocket 95 % in 9.1 s. A 900 °C wall corresponds to 470 to 505 °C at the thermocouple.</p>
+            <figure>
+              <a href="engine-design-process/fig-wall-transient.png"><img width="1720" height="880" src="engine-design-process/fig-wall-transient.png" alt="A chart of metal temperature against time after all loads are applied. The hot wall at the throat rises from 21 degrees Celsius to about 715 in 1 second and 900 in 5 seconds, levelling at 931. The floor of the thermocouple pocket rises more slowly, to about 120 degrees at 1 second and 395 at 5 seconds, levelling at 500. " loading="lazy"></a>
+              <figcaption><span class="fign">Figure 15.</span> Step response of the hot wall at the throat and of the thermocouple pocket, at full power with the coolant heat transfer as computed.</figcaption>
+            </figure>
+
+            <h3 id="cooling">Cooling circuit and pressure balance</h3>
+            <p>All of the nitrous oxide enters at a boss beside the flange, climbs a feed tube to a manifold around the nozzle, and runs back along 26 channels to a collector under the injector face. The boss is joined to the engine only through the tube, so that the hot chamber can grow against the cold tube. The stand connects to it with a hose.</p>
+            <figure>
+              <a href="engine-design-process/fig-engine-section.png"><img width="2200" height="1980" src="engine-design-process/fig-engine-section.png" alt="A hatched section drawing of the engine through its oxidizer feed tube, with labelled dimensions: chamber diameter 16.00, throat diameter 7.28, exit diameter 8.83, overall height 57.7 millimetres. Labels mark the coolant inlet manifold at the nozzle end, the feed tube, the floating oxidizer boss, the collector, the injector face, a film slot, the fuel orifice, the glow-plug column and the mounting flange." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 16.</span> Section through the oxidizer feed as frozen (the printed part differs in a few hole sizes and one thread).</figcaption>
+            </figure>
+            <p>Both propellants are metered by choked holes in the engine, so each regulator sets one flow and the mixture ratio does not depend on chamber pressure.</p>
+            <figure>
+              <a href="engine-design-process/fig-pressure-balance.png"><img width="1720" height="1000" src="engine-design-process/fig-pressure-balance.png" alt="A chart of pressure in bar absolute at five stations. Nitrous oxide: 11.50 at the engine port, 11.40 at the inlet manifold after the feed tube, 10.31 at the end of the 26 cooling channels, 10.22 upstream of the injector after the collector and spokes, then 5.20 in the chamber through the core holes and film slots, a pressure ratio of 0.51, choked. Ethane: 16.5 at the fuel orifice, then 5.20 in the chamber, a pressure ratio of 0.31, choked." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 17.</span> Pressure balance at the design point, 13.27 g/s of nitrous oxide and 1.00 g/s of ethane.</figcaption>
+            </figure>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Station</th><th>Pressure, bar absolute</th><th>Basis</th></tr></thead>
+              <tbody>
+                <tr><td>Nitrous oxide at the engine port</td><td>11.50</td><td>Set by the regulator at the bottle</td></tr>
+                <tr><td>Inlet manifold</td><td>11.40</td><td>Feed tube loss 0.10 bar at 26 m/s</td></tr>
+                <tr><td>End of the cooling channels</td><td>10.31</td><td>Channel loss 1.09 bar at 20 µm roughness: 0.21 bar for smooth walls, 1.36 bar at 40 µm. Peak velocity 85 m/s.</td></tr>
+                <tr><td>Upstream of the core holes and film slots</td><td>10.22</td><td>Collector and spokes 0.09 bar</td></tr>
+                <tr><td>Chamber</td><td>5.20</td><td>Pressure ratio across the holes 0.51, below the choking ratio of 0.56</td></tr>
+                <tr><td>Ethane at the fuel orifice</td><td>16.5</td><td>Gas at 20 °C. Pressure ratio to the chamber 0.31, choked.</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The holes need a discharge coefficient of 0.78 to pass the design flow at these pressures, so the regulator setting is fixed by a weighed cold flow. The stand's relief valves (section 4) open below the proof pressures of 24 and 38 bar. In test the oxidizer regulator delivered 0.70 of its set pressure while flowing, which held the firings below the design flow (section 5).</p>
+
+            <h3 id="stress">Stress</h3>
+            <p>The whole part was analysed as an elastic solid on 396,000 ten-node elements, with temperatures from the 3-D thermal model and pressures from the pressure balance. The material is Inconel 718 as printed and stress relieved, with no credit for ageing: a yield strength of 450 MPa at room temperature and 310 to 330 MPa at 600 to 850 °C. <a href="#fig-stress">Figure 18</a> shows the stress on a cut along the axis, through the oxidizer feed tube and the chamber-pressure port, in firing with the oxidizer boss free and in the proof test. In firing, 6.9 % of the metal by volume is above the yield strength at its own temperature: the injector face, the film-slot exits, the liner along the cone and throat, the inlet manifold and the root of the feed tube. In the proof test none is. The firing case uses the wall temperatures of the analysis of record (957 °C at the throat), with the coolant heat transfer as computed. The wall measured in the hot fires was much cooler (section 5). The figure is drawn from a second run of the model on a remade mesh of 377,500 elements. Its region peaks are within 10 % of the first run's in all regions but two.</p>
+            <figure id="fig-stress">
+              <a href="engine-design-process/fig-stress.png"><img loading="lazy" width="1724" height="1214" src="engine-design-process/fig-stress.png" alt="A section of the engine along its axis in three panels, coloured in bands by von Mises stress from 0 to over 1,200 MPa. In the firing panel, hatching marks the metal above the yield strength: the injector face, the wall between the collector and the film slot, the liner along the cone and throat, the walls of the inlet manifold and the root of the feed tube. That is 8.3 % of the cut. 82 % of the cut is under 200 MPa, including most of the head and the oxidizer feed tube. The enlarged injector end shows the highest value on the cut, 1,515 MPa, in the wall beside the collector. In the proof-test panel the whole cut is under 200 MPa, nothing is hatched, and the peak of 371 MPa is marked at the inner edge of the inlet manifold."></a>
+              <figcaption><span class="fign">Figure 18.</span> Von Mises stress on a cut along the axis, with metal above the local yield strength hatched.</figcaption>
+            </figure>
+            <p>The model is elastic, so the hatched metal would yield and shed load, and the values there overstate the real stress. The highest are at sharp edges, where the elastic value depends on the mesh: up to 3,150 MPa at the film-slot exits, and about 800 to 1,600 MPa at 0.3 mm from those edges.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Load case</th><th>Peak stress and location</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Firing, oxidizer boss free on its hose</td><td>Thermal strain governs. The liner yields locally in each firing.</td><td>Assessed as life, below</td></tr>
+                <tr><td>Firing, oxidizer boss held rigidly</td><td>2,498 MPa elastic at the root of the feed tube, against 1,492 MPa with the boss free</td><td>Not permitted. The boss is connected by a hose.</td></tr>
+                <tr><td>Proof, 24 bar oxidizer and 38 bar fuel</td><td>371 MPa at one sharp inner edge of the inlet manifold. 253 MPa at the feed-tube root. Under 100 MPa elsewhere.</td><td>Yield margin +0.15, ultimate +0.79. The cross-check mesh gives 482 MPa at the edge, a yield margin of −0.11.</td></tr>
+                <tr><td>Proof, fuel side alone at 38 bar</td><td>9.4 MPa at the entry to the fuel orifice</td><td>Yield margin +44</td></tr>
+                <tr><td>15 N·m on the oxidizer fitting, no counter-hold</td><td>714 MPa at the feed-tube root</td><td>Fails: yield margin −0.43, ultimate −0.17</td></tr>
+                <tr><td>15 N·m with a counter-hold on the boss</td><td>14 MPa at the feed-tube root</td><td>Passes. The counter-hold is mandatory.</td></tr>
+                <tr><td>25 N from the hose, sideways</td><td>47 MPa at the feed-tube root</td><td>Passes</td></tr>
+                <tr><td>25 N from the hose, along the axis</td><td>43 MPa at the inner edge of the inlet manifold</td><td>Passes</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>In firing the oxidizer port moves about 0.8 mm outward and 0.7 mm aft and tilts 0.7°. The line to it must be softer than 30 N/mm, and the hose is 0.7 to 3.5 N/mm. The planned proof test was dropped along with the stand's nitrogen supply, so the printed part has not been proof-tested.</p>
+
+            <h3 id="life">Life</h3>
+            <p>Life was computed by strain-life from the elastic results, with a Neuber correction at stress concentrations and a knock-down for the absence of hot isostatic pressing. Design life is the median life divided by 4.</p>
+            <figure>
+              <a href="engine-design-process/fig-life.png"><img width="1720" height="1000" src="engine-design-process/fig-life.png" alt="A chart of design life in firings, on a log scale, against distance along the engine. Along the cylinder the hot wall is good for 2,000 firings or more. The life falls through the cone to a minimum at the throat: 108 to 124 firings in the analysis of record and 114 to 173 in the cross-check. At the injector end three points lie far lower: the igniter land at 18 to 25 firings, the injector face at about 17, and the film-slot exits at 9 to 12, level with the planned life of 10 firings." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 19.</span> Design life along the hot wall, from the cross-check, with the hot spots at the injector end from the analysis of record.</figcaption>
+            </figure>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Location</th><th>Median life, firings</th><th>Design life, firings</th><th>Basis</th></tr></thead>
+              <tbody>
+                <tr><td>Film-slot exits at the injector face</td><td>37 to 49</td><td>9 to 12</td><td>565 to 590 °C metal beside the cold film. Evaluated 0.3 mm from the edge, where the elastic stress is no longer singular.</td></tr>
+                <tr><td>Injector face</td><td>about 70</td><td>about 17</td><td>781 to 899 °C</td></tr>
+                <tr><td>Igniter land and flame-hole edge</td><td>72 to 101</td><td>18 to 25</td><td>Evaluated 0.3 mm from the edge</td></tr>
+                <tr><td>Hot wall at the throat</td><td>430 to 495</td><td>108 to 124</td><td>Strain range 1.0 to 1.1 % per firing. Cross-check: median 454 to 691, design 114 to 173.</td></tr>
+                <tr><td>Hot wall of the cylinder</td><td></td><td>2,000 or more</td><td>Cross-check</td></tr>
+                <tr><td>Head step and chamber-pressure port shoulder</td><td>over 1,000,000</td><td></td><td>490 to 565 MPa at 420 to 450 °C, which shakes down to elastic</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The film-slot exits limit the chamber. The design was frozen with a planned life of about 10 firings per chamber and a borescope inspection of the injector face every 5. The lives at the face and at the slot exits rest on the CFD heat flux into the face, which no test has checked.</p>
+
+            <h3 id="printability">Printability</h3>
+            <p>The exported solid is measured after every rebuild: each wall and rib, the distance from each port's thread to its neighbours, the areas of the injector's holes, overhangs, and slices every 0.1 mm searched for islands that would print in mid-air. The file is read back from STEP to confirm that the solid survives export.</p>
+
+            <h3 id="specification">Specification</h3>
+            <div class="wide scroll">
+            <table>
+              <tbody>
+                <tr><td>Propellants</td><td>Nitrous oxide (oxidizer and coolant) and ethane, both as vapor</td></tr>
+                <tr><td>Design flows</td><td>N₂O 13.27 g/s, ethane 1.00 g/s, total 14.27 g/s. O/F 13.33 by mass.</td></tr>
+                <tr><td>Chamber pressure</td><td>5.20 bar absolute, assuming about 98.5 % of ideal c*</td></tr>
+                <tr><td>Thrust at sea level</td><td>22.2 N (5.0 lbf), sized as 0.95 of the ideal 23.4 N</td></tr>
+                <tr><td>Specific impulse at sea level</td><td>167.3 s ideal in the 1-D model, about 159 s at 0.95</td></tr>
+                <tr><td>Chamber</td><td>16.0 mm bore, 26.0 mm long, R8 blend into a 30° cone. Contraction ratio 4.84. L* 147.5 mm.</td></tr>
+                <tr><td>Throat and exit</td><td>Throat 7.276 mm (41.58 mm²). Exit 8.825 mm. Area ratio 1.47.</td></tr>
+                <tr><td>Lengths</td><td>Injector face to throat 35.0 mm. Back face to exit 53.6 mm.</td></tr>
+                <tr><td>Walls</td><td>Liner 0.50 mm, jacket 1.0 mm. Ribs 0.41 mm drawn at the throat, about 0.55 mm as printed.</td></tr>
+                <tr><td>Cooling channels</td><td>26. In the chamber 1.55 mm wide by 0.71 mm deep. At the throat 0.635 mm square as drawn, about 0.50 mm square as printed.</td></tr>
+                <tr><td>Fuel orifice</td><td>0.65 mm bore, 1.2 mm long, on the axis</td></tr>
+                <tr><td>Core holes</td><td>Six of 0.986 mm at radius 5.0 mm, tilted 7.7° inward</td></tr>
+                <tr><td>Film slots</td><td>Twelve at radius 7.3 to 8.0 mm. Drawn 0.635 mm wide, about 0.50 mm as printed.</td></tr>
+                <tr><td>Film share</td><td>40 % of the N₂O hole area as printed (5.31 g/s). Up to about 51 % if the slots print at their drawn size.</td></tr>
+                <tr><td>Igniter port</td><td>1/4-32 UNEF at 193.8°, 20.5 mm from the back face. Pilot 5.20 mm by 6.8 mm deep. Flame hole 2.0 mm.</td></tr>
+                <tr><td>Pipe ports</td><td>Five 1/16-27 NPT on the back face: oxidizer on the floating boss, fuel on the axis, chamber pressure, two drains. Printed pilots 5.90 mm by 10.0 mm.</td></tr>
+                <tr><td>Thermocouple pocket</td><td>1.8 mm by 2.9 mm deep at 120°, 44 mm from the back face</td></tr>
+                <tr><td>Mounting</td><td>Flange 42 mm with flats 47.77 mm across. Four 5.5 mm holes on a 52 mm circle.</td></tr>
+                <tr><td>Size and mass</td><td>73 mm across, 57.7 mm tall, 213.3 g</td></tr>
+                <tr><td>Material and process</td><td>Inconel 718, laser powder-bed fusion at high resolution. Stress relief only. Surfaces as built.</td></tr>
+              </tbody>
+            </table>
+            </div>
+
+            <h3 id="compliance">Requirements and evidence</h3>
+            <p>The evidence for each requirement: the four of section 1, the Protolabs manufacturing constraints and the limits derived for the design.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Requirement</th><th>Evidence</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr class="group"><th colspan="3">Top level</th></tr>
+                <tr><td>Thrust 5 lbf at sea level</td><td>1-D model: 22.2 N at 5.20 bar, taken as 0.95 of ideal. The CFD of the final injector gives a c* of 94 % of ideal, where the sizing assumed 98.5 %.</td><td>Analysis only</td></tr>
+                <tr><td>Nitrous oxide and ethane as vapor</td><td>Both are fed as vapor and metered by choked holes: nitrous oxide at 11.5 bar at the engine port, ethane at 16.5 bar at the fuel orifice</td><td>Met in design</td></tr>
+                <tr><td>One printed piece, cooled by the nitrous oxide</td><td>Printed as one solid. All of the nitrous oxide passes through the 26 cooling channels.</td><td>Met</td></tr>
+                <tr><td>More than 10 starts</td><td>13 starts on the test stand, on nitrous oxide and propane. In the analysis the film-slot exits limit the chamber, at a design life of 9 to 12 firings.</td><td>Met in test, on propane</td></tr>
+                <tr class="group"><th colspan="3">Protolabs manufacturing constraints</th></tr>
+                <tr><td>Alloy 718</td><td>Printed in Inconel 718</td><td>Met</td></tr>
+                <tr><td>Envelope 75 mm</td><td>73 mm across on the CAD solid</td><td>Met</td></tr>
+                <tr><td>Features 0.5 mm or more</td><td>Liner 0.50 mm. Channels, holes and slots drawn at 0.635 mm to print at about 0.5 mm.</td><td>Met, by Protolabs' estimate</td></tr>
+                <tr class="group"><th colspan="3">Derived</th></tr>
+                <tr><td>Hot wall 900 °C at most</td><td>834 to 859 °C at the throat in the calibrated 3-D model</td><td>Met in analysis</td></tr>
+                <tr><td>O/F 3.5 to 15</td><td>13.33</td><td>Met</td></tr>
+                <tr><td>Residence time 5 times blow-out</td><td>76 times</td><td>Met in analysis</td></tr>
+                <tr><td>Coolant outlet 500 K at most</td><td>484 K in the 1-D model</td><td>Met in analysis</td></tr>
+                <tr><td>Exit pressure 0.6 of ambient</td><td>1.12 bar</td><td>Met in analysis</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="manufacturing">
+      <div class="row">
+        <div class="side"><span class="n">3</span></div>
+        <div class="text">
+          <h2>Manufacturing</h2>
+          <div class="sum">
+            <p>The engine was printed by Protolabs in Inconel 718 by laser powder-bed fusion at high resolution, as one piece. The six ports were printed as plain holes and drilled and tapped by hand. Two of them are drains for the loose powder left in the oxidizer passages, and are plugged after tapping.</p>
+          </div>
+          <figure class="photo">
+            <div class="pair">
+              <a href="engine-design-process/photo-engine-legend.jpg"><img loading="lazy" width="1000" height="1000" src="engine-design-process/photo-engine-legend.jpg" alt="The printed engine standing on its flange on a wooden table, nozzle up. Raised lettering on the chamber reads Designed on Earth by AI. The oxidizer feed tube runs down one side to a hexagonal boss."></a>
+              <a href="engine-design-process/photo-engine-pads.jpg"><img loading="lazy" width="1000" height="1000" src="engine-design-process/photo-engine-pads.jpg" alt="The other side of the printed engine, showing two small square pads on the chamber, each with a hole for a thermocouple, and the boss for the igniter near the flange."></a>
+            </div>
+            <figcaption><span class="fign">Figure 20.</span> The engine as delivered, standing on its mounting flange with the nozzle up.</figcaption>
+          </figure>
+          <details>
+            <summary><span class="bar"><span class="mark"></span><span class="closed"><span class="lab">Open full section</span><span class="meta">about 400 words, 1 figure</span></span><span class="opened"><span class="lab">Close section 3</span><span class="meta">Manufacturing</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+
+            <h3 id="print-review">Design review</h3>
+            <p>The part is drawn to build with its back face on the plate. Protolabs' review led to three changes. Holes and slots of 0.5 mm are drawn at 0.025 in (0.635 mm), because they print undersize and could close. The raised legend is 0.015 in thick. The fillet at the corner of the injector face was split into two faces. As a single face it closed on its own seam, and the printer's viewer showed it as a ring that blocked the film slots.</p>
+
+            <h3 id="ports">Ports</h3>
+            <p>Threads are not printed. Each port is a pilot hole finished by hand: a letter D drill and a 1/16-27 NPT tap for the five pipe ports, and a 7/32 in drill and a 1/4-32 tap for the igniter port. The igniter port has the least margin. Its drill depth is 6.3 mm, and 0.7 mm more breaks into the oxidizer channels.</p>
+            <figure class="narrow photo">
+              <a href="engine-design-process/frame-drilling.jpg"><img width="1080" height="810" src="engine-design-process/frame-drilling.jpg" alt="A drill bit entering a port on the back face of the engine, which is clamped in a machine vise with its nozzle pointing down." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 21.</span> Drilling a back-face port.</figcaption>
+            </figure>
+
+            <h3 id="drains">Powder drains</h3>
+            <p>The print leaves every internal passage full of loose powder. The oxidizer circuit is one connected volume: the feed bore, the inlet manifold, the 26 cooling channels, the collector and the six spokes. Apart from the oxidizer port, its only openings are the six core holes and twelve film slots of the injector, none more than 1 mm wide. Two of the five pipe ports are therefore powder drains. They are on the back face at a radius of 9.2 mm, on opposite sides of the fuel port. A 2.4 mm passage runs from each up into the collector, where a spoke joins it. The collector is at the far end of the channels from the oxidizer port, so air or solvent fed into the oxidizer port passes through all 26 channels before it leaves at the drains, and a flush from one drain to the other sweeps the collector. One drain port and its passage are labelled in <a href="#fig-injector-cutaway">Figure 3</a>.</p>
+            <p>The drains are needed only to empty and clean the part. They are drilled and tapped with the other pipe ports, and the assembly procedure then closes each with a stainless steel 1/16 NPT plug sealed with PTFE tape. The plugs stay in for every test, because the drains open into the pressurized oxidizer circuit. The engine was tested with both drains and the chamber-pressure port plugged.</p>
+
+            <h3 id="condition">Condition</h3>
+            <p>The part had the printer's stress relief and no other heat treatment. Its surfaces are as built.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="stand">
+      <div class="row">
+        <div class="side"><span class="n">4</span></div>
+        <div class="text">
+          <h2>Test stand</h2>
+          <div class="sum">
+            <p>The stand is one bent stainless plate that carries the engine, a solenoid valve, a relief valve and a pressure transducer for each gas, a relay board and a power supply. It is built from 65 lines of catalog parts from six vendors. It measures two feed pressures and one wall temperature. It is run from a laptop at the end of a 50 ft Ethernet cable, and the relay board's own timers close the valves if that link is lost.</p>
+          </div>
+          <figure>
+            <div class="pair">
+              <a href="engine-design-process/render-stand-r24.png"><img loading="lazy" width="1323" height="873" src="engine-design-process/render-stand-r24.png" alt="A grey CAD rendering of the stand: a bent plate with an upright at one end carrying the engine, two solenoid valves, two looped hoses, a relay board on standoffs and a power supply."></a>
+              <a href="engine-design-process/photo-stand-top.jpg"><img loading="lazy" width="1600" height="1056" src="engine-design-process/photo-stand-top.jpg" alt="The assembled stand on a table, seen from above: two regulators with gauges, two ball valves with yellow handles, braided hoses, two solenoid valves, the relay board and power supply, and the upright with capped ports where the engine will mount."></a>
+            </div>
+            <figcaption><span class="fign">Figure 22.</span> The stand as modelled and as built, before the engine was mounted.</figcaption>
+          </figure>
+          <details>
+            <summary><span class="bar"><span class="mark"></span><span class="closed"><span class="lab">Open full section</span><span class="meta">about 600 words, 1 figure, 2 tables</span></span><span class="opened"><span class="lab">Close section 4</span><span class="meta">Test stand</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+
+            <h3 id="flow-path">Flow path</h3>
+            <p>Each gas passes through a regulator at the bottle, a ball valve, a relief valve, a pressure transducer and a solenoid valve, then a hose to the engine. The relief valves open at 300 psi on the oxidizer line and 450 psi on the fuel line. The engine bolts to the plate's upright by its own flange.</p>
+            <figure>
+              <a href="engine-design-process/fig-stand-flow.svg"><img width="1600" height="1100" src="engine-design-process/fig-stand-flow.svg" alt="A piping and instrumentation diagram with standard symbols. Oxidizer line: nitrous oxide cylinder, replacement regulator PCV-O1, lanyard ball valve DV-O1, 24 inch hose H-O1, relief valve PSV-O1 at 300 psi, pressure transducer PT-O3, solenoid valve SV-O1, 18 inch hose H-OB, then into the engine's cooling jacket. Fuel line: a 20 pound propane tank in place of the ethane cylinder, regulator PCV-F1, lanyard ball valve DV-F1, relief valve PSV-F1 at 450 psi, 24 inch hose H-F1, pressure transducer PT-F3, solenoid valve SV-F1, 18 inch hose H-FB, then into the engine's head. Dashed electrical signals join a relay board to the two transducers, the two solenoid valves, the spark plug through a pulse module, and the wall thermocouple TE-W2 through an amplifier. A dash-dot outline marks the parts carried on the stand's plate. The engine's chamber-pressure port and two drains are plugged. A legend under the diagram names each symbol." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 23.</span> Piping and instrumentation diagram of the stand as tested on the second firing day.</figcaption>
+            </figure>
+
+            <h3 id="controls">Instruments and controls</h3>
+            <p>A relay board with four relays and eight 10-bit analog inputs switches the two solenoid valves and the igniter, and reads the two pressure transducers (0 to 500 psi) and a thermocouple on the chamber wall. It is run from a laptop over Ethernet. A 12 V supply powers the valves and the igniter, and a 5 V converter powers the sensors.</p>
+
+            <h3 id="stand-software">Control software</h3>
+            <p>The control program is Python with nothing outside the standard library. Each kind of test is a short script, and every change was first run against a simulated relay board. A firing script is armed, fired by one key press and stopped by a second. It checks the relays and the feed pressures before opening anything, then logs about 57 rows a second. It stops a burn on a wall-temperature limit (420 °C at most), a feed pressure below 15 psig, a late step and, in the long burns, flame-out, closing the propane valve first and purging with nitrous oxide for 0.5 s.</p>
+
+            <h3 id="remote">Remote operation and loss of the link</h3>
+            <p>The stand is operated from a distance. The laptop is its only control, and it connects to the stand by a 50 ft (15&nbsp;m) Ethernet cable, so that nobody has to be near the engine while a valve is open.</p>
+            <p>Every opening of a valve is sent to the relay board as a timer, and the board closes the valve when the timer runs out, whatever the laptop does. On the second firing day the timers were 2 s for the propane valve and the spark and 4 s for the nitrous valve, and the script renewed them about once a second while a burn ran. A burn needed a live link to continue. If the laptop failed or the cable was pulled out, the propane valve closed within 2 s and the nitrous valve within 4 s, with no software involved. Unplugging the cable was a mechanical stop.</p>
+            <p>That made every burn depend on the link, and the spark kept dropping it. On the third firing day the timers were set once to the planned length of each burn, and the script kept reconnecting while the board ran the burn. A burn then finished as planned without the link, and unplugging the cable no longer stopped it. Before the 106 s burn the exposure was capped: the script extended the timers every 5 s to at most 60 s ahead, so a burn that lost the link would end within 61 s. The stop for the long burns was the second key press, which needs the link.</p>
+
+            <h3 id="stand-iterations">Design iterations</h3>
+            <p>The stand was simplified over its revisions. The table gives the size of the parts list where it changed most.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Revision</th><th>Lines</th><th>Vendors</th><th>What changed</th></tr></thead>
+              <tbody>
+                <tr><td>r05</td><td></td><td></td><td>First concept: three gases, a purge, a lag volume and five transducers</td></tr>
+                <tr><td>r06</td><td></td><td></td><td>Two gases, one bent plate, load cell deferred</td></tr>
+                <tr><td>r14</td><td></td><td></td><td>Electronics in a plug-in box</td></tr>
+                <tr><td>r15</td><td></td><td></td><td>Catalog-grade parts in place of instrument-grade</td></tr>
+                <tr><td>r16</td><td>84</td><td>33</td><td>Order package</td></tr>
+                <tr><td>r18</td><td>101</td><td>32</td><td>No enclosure. The list includes the drills and taps for the engine.</td></tr>
+                <tr><td>r19</td><td>75</td><td>30</td><td>Engine bolted straight to the upright</td></tr>
+                <tr><td>r21</td><td>70</td><td>6</td><td>Six vendors, pipe-thread hoses, tees, no nitrogen</td></tr>
+                <tr><td>r22</td><td>65</td><td>6</td><td>No chamber-pressure transducer. Hoses straight into the engine.</td></tr>
+                <tr><td>r24</td><td>65</td><td>6</td><td>As ordered, after two design reviews</td></tr>
+              </tbody>
+            </table>
+            </div>
+
+            <h3 id="stand-checks">Checks</h3>
+            <p>The stand model was checked for interference between every pair of parts: 8,443 pairs, no overlaps. A design review before purchase raised 110 findings.</p>
+
+            <h3 id="assembly">Assembly findings</h3>
+            <p>Twelve things did not match at assembly. Six were holes, studs or orientations for purchased parts whose dimensions had not been measured or published.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th></th><th>Finding</th><th>Cause</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>The relay board's standoffs are slightly too close together</td><td>The board was changed twice. The standoffs were set from a different board's drawing or scaled from a photo.</td></tr>
+                <tr><td>2</td><td>The thermocouple amplifier's holes are too small for M3 screws</td><td>The hole size was not published. It was flagged as unknown in the design review and a fallback was left.</td></tr>
+                <tr><td>3</td><td>The stud for the power resistor is unusable</td><td>The resistor's two ears are on opposite corners. The model had the diagonal the wrong way round.</td></tr>
+                <tr><td>4</td><td>Nothing holds the 5 V converter</td><td>No mount was designed, and the part changed at checkout</td></tr>
+                <tr><td>5</td><td>The relay board's Ethernet socket points out of the frame</td><td>The model had the socket's direction wrong by 90°</td></tr>
+                <tr><td>6</td><td>The nitrous regulator cannot be opened for cleaning and its seals are unverified for oxidizer service</td><td>Chosen on price. Replaced during assembly with a nitrous oxide-rated regulator.</td></tr>
+                <tr><td>7</td><td>The fuel solenoid's holes are too small and too close together</td><td>A spacing read from a picture of a drawing. The maker's later sheet does not contain that number.</td></tr>
+                <tr><td>8</td><td>The cross-shaped slot for the nitrous solenoid does not line up with the valve's holes</td><td>The spacing was unpublished, so a slot was drawn along both axes. The real holes are on a 45° diagonal, the one case it does not cover.</td></tr>
+                <tr><td>9</td><td>The rubber on the glow-plug lead would have melted</td><td>No temperature check was made on anything touching the plug</td></tr>
+                <tr><td>10</td><td>Male-female valves could have screwed straight into the regulators, with fewer adapters</td><td>The regulator's outlet is a fitting in a pipe-thread port, which was found only at assembly</td></tr>
+                <tr><td>11</td><td>The first grounding design was over-complicated</td><td>Five return wires on one plate screw. Reworked during assembly.</td></tr>
+                <tr><td>12</td><td>The wiring could have been simpler with a terminal block</td><td>No distribution point was designed</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="test">
+      <div class="row">
+        <div class="side"><span class="n">5</span></div>
+        <div class="text">
+          <h2>Test</h2>
+          <div class="sum">
+            <p>Testing ran in this order: cold flows of each gas, a first firing day on which nothing lit inside the engine, a change of igniter, a second firing day on which the engine lit 8 times and burned for up to 5 s, and a third firing day on which it lit 5 times and burned for 60 s and then for 106 s. Ethane was not available, so every test ran on nitrous oxide and propane with the engine unchanged.</p>
+          </div>
+          <figure class="photo">
+            <a href="engine-design-process/frame-second-day-burn.jpg"><img loading="lazy" width="1920" height="975" src="engine-design-process/frame-second-day-burn.jpg" alt="A video frame from above. The stand lies on the ground with the engine firing a narrow pale flame away from it. A band under the picture shows the nitrous feed at 118 psig, the propane feed at 96 psig and the wall temperature at 40 degrees Celsius and rising."></a>
+            <figcaption><span class="fign">Figure 24.</span> The 5 s burn of the second firing day, 4.3 s after the nitrous valve opened.</figcaption>
+          </figure>
+          <details>
+            <summary><span class="bar"><span class="mark"></span><span class="closed"><span class="lab">Open full section</span><span class="meta">about 1,500 words, 5 figures, 2 tables</span></span><span class="opened"><span class="lab">Close section 5</span><span class="meta">Test</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+
+            <h3 id="propane">Operating point on propane</h3>
+            <p>The engine is sized for ethane, which reaches the fuel orifice at 16.5 bar. Propane's vapor pressure is 8.4 bar at 20 °C, so the 0.65 mm orifice cannot pass the design fuel flow as vapor. On propane the engine runs at reduced flow and leaner than its design point.</p>
+
+            <p>At the planned start point, with the nitrous regulator at 180 psig static and the propane at 60 to 80 psig while flowing, the prediction was O/F 16 to 21, a flame temperature of 2,870 to 2,970 K and, with complete combustion, 3.3 to 3.75 bar in the chamber and 2.7 to 3.2 lbf. The DLR engine reached 70 to 80 % of ideal c* with its nitrous oxide along the wall. At 78 %, 8.5 g/s of nitrous oxide with 0.74 g/s of propane gives about 2.5 bar, above the 1.8 bar needed for sonic flow at the throat.</p>
+
+            <h3 id="cold-flows">Cold flows</h3>
+            <p>With the nitrous bottle on a scale, two 5 s flows through the oxidizer circuit removed 53 g and 56 g at 131 to 133 psig, about 11 g/s. The fuel circuit was flowed with nitrous oxide as a stand-in for propane, which has almost the same molecular weight. The effective flow area was 0.33 mm², the area of the 0.65 mm fuel orifice as drawn.</p>
+
+            <h3 id="first-firing">First firing day</h3>
+            <p>Ignition was by glow plug. In 33 attempts the glow plug lit nothing. A match left burning on the nozzle lit the propane, and a flame then held in 6 runs at low nitrous flow.</p>
+            <figure class="photo">
+              <a href="engine-design-process/frame-first-day-flame.jpg"><img width="1920" height="975" src="engine-design-process/frame-first-day-flame.jpg" alt="A video frame in the dark. A yellow flame about as long as the engine stands on the nozzle. A band under the picture shows the nitrous feed at 40 psig, the propane feed at 101 psig and the wall temperature at 25 degrees Celsius." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 25.</span> The best burn of the first firing day: a yellow flame standing on the nozzle exit.</figcaption>
+            </figure>
+            <p>The logs show that the flame was outside the engine in every run. The wall thermocouple rose 10 K in the best burn, where burning inside the chamber should have raised the wall under it by about 150 K. Cold gas crosses the throat at 38 to 64 m/s and these mixtures burn at under 1 m/s, so a flame lit at the exit cannot travel upstream.</p>
+
+            <h3 id="ignition-fix">Ignition fix</h3>
+            <p>The glow plug sits in a pocket behind a 2.0 mm hole in the chamber wall, under the film that cools the wall. CFD of the steady flow puts 0.52 % ethane by volume at that location, where ethane needs 1.7 % to burn in nitrous oxide. The start transient was not modelled.</p>
+            <p>Four ways to light the engine were compared.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Option</th><th>How it works</th><th>Parts</th><th>Limit</th></tr></thead>
+              <tbody>
+                <tr><td>Hotter glow plug</td><td>Lower series resistance raises the plug from 1.26 V to between 1.6 and 2.2 V</td><td>None</td><td>The plug burns out above about 2 V, and it still sits in the dead-end pocket</td></tr>
+                <tr><td>Spark plug in the igniter port (selected)</td><td>A 1/4-32 model-engine plug with its ground strap removed sparks to the rim of the flame hole, 2.2 mm from the chamber wall</td><td>A spark plug and a 12 V pulse module</td><td>Still at the pocket. High voltage beside the sensors.</td></tr>
+                <tr><td>Torch igniter in the igniter port</td><td>A small flame fed from both gas lines and lit by the glow coil enters through the flame hole</td><td>A solenoid valve, orifices, check valves and tubing</td><td>About 140 g on a thread with 1.06 mm of wall to the cooling channels</td></tr>
+                <tr><td>Starter through the nozzle</td><td>A model-rocket starter or a spark wand placed in the chamber from the exit</td><td>A pack of starters</td><td>Single use. The stronger starters are pyrotechnic.</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The glow plug was replaced by a model-engine spark plug with its ground strap removed, screwed into the same port so that the spark jumps from the center electrode to the rim of the hole. A 12 V pulse module drives it from the relay that had switched the glow plug. It was selected because it needs no change to the engine and no new plumbing.</p>
+            <figure>
+              <a href="engine-design-process/fig-spark-plug-port.svg"><img width="1600" height="1080" src="engine-design-process/fig-spark-plug-port.svg" alt="A hatched section drawing. A spark plug is screwed into the boss on the engine, sealed by one copper gasket. Its centre electrode ends 0.6 mm above the bottom of the port. The spark, about 0.9 mm long, jumps from the electrode's tip to the rim of the 2.0 mm flame hole, which runs 2.2 mm through the chamber wall. Dashed rectangles in the wall on each side of the flame hole mark the cooling channels, turned into the plane of the drawing: the nearest is 1.0 mm from the hole, 0.5 mm from the chamber and 1.0 mm under the bottom of the port. A film of nitrous oxide flows along the chamber side of the wall." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 26.</span> The igniter as planned, in a section through the port.</figcaption>
+            </figure>
+
+            <h3 id="start-sequence">Start sequence</h3>
+            <p>The planned start turned the igniter on first, opened the propane valve 0.75 s before the nitrous valve and ended with a nitrous purge. A late light was bounded before the first firing: the chamber's 6.15 cm³ of mixed gas gives 2 to 8 bar through the open throat, which cannot burst the chamber.</p>
+            
+            
+            <p>The igniter sits in a dead-end pocket that exchanges gas with the chamber only through the 2.0 mm flame hole. A hand estimate gave that exchange a time constant of 1.5 to 3.6 s, so a 0.75 s lead leaves the pocket 20 to 40 % propane and a 10 s lead 94 % or more. When the nitrous oxide arrives the pocket leans through the burnable range, so the spark has to be running at that moment.</p>
+            <p>The sequence that lit the engine: propane alone for 10 s, then the spark and the nitrous valve together, the spark off 1 to 3 s later, the propane valve shut at the end of the burn, and a 0.5 s nitrous purge. The run stops itself if the wall thermocouple rises above the test plan's limit line or reads above 420 °C, or if a feed pressure falls below 15 psig.</p>
+
+            <h3 id="second-firing">Second firing day</h3>
+            <p>Of 20 attempts that opened both valves, 8 lit. The longest burn was the commanded 5.0 s, at 9.8 g/s of nitrous oxide and 0.70 g/s of propane: an O/F of 14.0 and 74 % of the design mass flow. The wall thermocouple rose 63 °C. The engine lit with the nitrous feed at 74 to 120 psig while flowing and not at 132 to 133 psig, which is 180 psig static. The spark at times dropped the Ethernet link to the relay board, and two lit runs ended early that way.</p>
+            
+            
+
+            <h3 id="third-firing">Third firing day</h3>
+            <p>The third firing day extended the burn with the same start sequence, the spark off after 1 s. So that a dropped link could no longer end a burn early, the relay board's valve timers were set to the planned length of each burn (section 4).</p>
+            <p>Of 8 attempts that opened both valves, 5 lit, with burns of 1 s, 10 s, 60 s, 60 s and 106 s. The link dropped at the start of the 1 s burn and the first 60 s burn, so those two were not logged and are known from video.</p>
+            <figure class="photo">
+              <a href="engine-design-process/frame-third-day-burn.jpg"><img width="700" height="535" src="engine-design-process/frame-third-day-burn.jpg" alt="A video frame from above. The engine stands at the edge of the stand and fires a narrow, steady flame away from it over asphalt, pale at the nozzle and orange at its tip. Below the engine are the bent plate, the red igniter lead, wiring and the two braided hoses." loading="lazy"></a>
+              <figcaption><span class="fign">Figure 27.</span> The second 60 s burn, 12 s after the nitrous valve opened.</figcaption>
+            </figure>
+            <p>The second 60 s burn ran at 9.0 g/s of nitrous oxide and 0.65 g/s of propane: an O/F of 13.7 and 67 % of the design mass flow. The operator stopped the last burn at 106 s as the nitrous bottle ran down, its feed falling from 101 to 66 psig. In both long burns the wall thermocouple reached 61 to 70 °C within 10 s and stayed in that band to the end.</p>
+            
+
+            
+
+            <h3 id="results">Results</h3>
+            <p>The engine has started 13 times: 8 on the second firing day and 5 on the third. Three observations show that it burned inside its chamber on the second day. The wall rose 22 to 63 °C in the runs that lit, against 10 K on the first day. The spark was seen inside the chamber with the gases shut off. The flame held after the spark was switched off. On the third day the flame held for 60 s twice and for 106 s once, each time with the spark off after the first second.</p>
+            <div class="wide scroll">
+            <table>
+              <thead><tr><th>Quantity</th><th>Predicted</th><th>Measured</th></tr></thead>
+              <tbody>
+                <tr><td>Flow area of the fuel orifice</td><td>0.33 mm² as drawn</td><td>0.32 to 0.33 mm²</td></tr>
+                <tr><td>Cold nitrous flow at the design regulator setting</td><td>17.1 to 17.9 g/s</td><td>14.5 to 17.0 g/s, extrapolated from the weighed flows. The prediction assumed colder gas.</td></tr>
+                <tr><td>Oxidizer regulator pressure while flowing</td><td>The set pressure</td><td>0.70 of the set pressure</td></tr>
+                <tr><td>Ignition by glow plug in the wall pocket</td><td>As designed</td><td>No light in 33 attempts</td></tr>
+                <tr><td>Nitrous regulator setting at the start</td><td>180 psig static</td><td>Lit at 74 to 120 psig while flowing, and never at 180 psig static</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>For flows close to those of the 5 s and 60 s burns, 9.0 to 10.2 g/s of nitrous oxide with 0.63 g/s of propane, the prediction with complete combustion is 3.5 to 3.8 bar in the chamber and 2.9 to 3.3 lbf.</p>
+
+          <h3 id="wall-model">Wall temperature against the model</h3>
+            <p>In the 60 s and 106 s burns the outer wall settled at about 165 °C near the injector, falling to 55 °C just ahead of the throat. The thermal camera and the wall thermocouple agree. The combustion model used for the design, rerun at the flows of the 60 s burn, is about 250 K too hot, with its hottest point in the wrong place.</p>
+            <p>The model was then rerun with its assumptions changed: 39 combustion cases, plus cases with the cooling or the heat scaled (<a href="#fig-wall-adjustments">Figure 28</a>). Stronger cooling alone needs twelve times the computed coolant heat transfer and warms the wall up too fast. Less heat everywhere flattens the wall. A corrected film alone gives the right pattern but is far too hot. Less burning alone leaves the hottest point in the wrong place. Only the corrected film with less burning fits the steady wall and its warm-up.</p>
+            <figure id="fig-wall-adjustments">
+              <a href="engine-design-process/fig-wall-adjustments.png"><img loading="lazy" width="1830" height="1010" src="engine-design-process/fig-wall-adjustments.png" alt="Twelve small charts in two rows of six, one column for each version of the model, each with the model as a line and the measurement as points. Top row: steady outer wall temperature against distance from the injector face, 0 to 30 mm. Bottom row: temperature of the wall 6 mm from the injector over the first 20 s after light. Original model: off by 251 °C when steady and 121 °C in the warm-up, and hottest 20 mm from the injector where the measurement is hottest at 6 mm. Stronger cooling only, twelve times: 34 and 44 °C, and it reaches its final value in about 5 s where the measured wall takes about 12 s. Less heat everywhere, 25 %: 41 and 59 °C, nearly flat along the wall. Film corrected only: 171 and 203 °C, falling toward the throat like the measurement but from above 400 °C. Less burning only, 15 %: 50 and 69 °C, hottest 18 mm from the injector. Tuned, film corrected and 30 % of the core heat: 12 and 7 °C, following the measured points in both charts."></a>
+              <figcaption><span class="fign">Figure 28.</span> The original model and five changes, each at its best setting, against the measured wall when steady (top) and warming up (bottom).</figcaption>
+            </figure>
+            <p>Those two changes describe the engine. About half of the nitrous oxide leaves the film slots as twelve narrow, fast jets, where the model had 40 % leaving as a slow sheet. The burns fit 30 % of the heat of the core flow (the propane and the nitrous oxide from the six core holes), where the model released all of it. A separate simulation in which propane burns only where it has mixed, with nothing fitted, gives 7 kW in the first 10 mm, against 8 kW in the fitted model and 30 kW in the original. The coolant heat transfer needed no change, so the burns give no support for doubling it.</p>
+            <p>The tuned model also reproduces the thermocouple's rise in the 3 s, 5 s and 10 s burns, which were not used in the fit, though not its climb after shutdown. The engine ran cool because its propellants mix slowly, so the low wall temperature is not a margin. The mixing simulation gives about 2.4 bar in the chamber and 1.6 lbf, against 3.5 to 3.8 bar and 2.9 to 3.3 lbf for complete combustion. Neither was measured.</p>
+            <p>The 470 to 505 °C at the thermocouple that section 2 gives for a 900 °C wall holds only for the design's heat pattern. With the heat toward the injector, as measured, a 900 °C wall there would show as about 240 to 380 °C. The wall temperature at the design point has not been recomputed with the corrected film.</p>
+            <figure id="fig-failed-starts">
+              <video controls playsinline preload="none" width="1280" height="720" poster="engine-design-process/video-bad-starts.jpg" src="engine-design-process/video-bad-starts.mp4" aria-label="Video of the starts that failed, one second of each"></video>
+              <figcaption><span class="fign">Figure 29.</span> Attempts from the three firing days that did not light the chamber.</figcaption>
+            </figure>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="tools">
+      <div class="row">
+        <div class="side"><span class="n">6</span></div>
+        <div class="text">
+          <h2>Tools</h2>
+          <div class="sum">
+            <p>Eight Claude agents did the work, each with one role, coordinating through a message board in a shared folder. The CAD, the CFD and the stress analysis used open-source tools. The reference for propulsion theory was Sutton and Biblarz, Rocket Propulsion Elements, 9th edition, held as an LLM wiki.</p>
+          </div>
+          <details>
+            <summary><span class="bar"><span class="mark"></span><span class="closed"><span class="lab">Open full section</span><span class="meta">about 800 words, 3 tables</span></span><span class="opened"><span class="lab">Close section 6</span><span class="meta">Tools</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+
+          <h3 id="agents">Agent setup</h3>
+          <p>The work was done by eight Claude agents, each a separate session with one role. All were Claude Cowork sessions except one, which was a Claude Code session. Where the logs record a model, it is Claude Opus 5.5 or Claude Fable 5.2.</p>
+          <div class="wide scroll">
+          <table>
+            <thead><tr><th>Agent</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td>Engine design</td><td>The 1-D model and optimization, every CAD revision and its checks, and the analysis of the first firing day</td></tr>
+              <tr><td>CFD and FEA</td><td>3-D combustion, coolant flow, whole-part temperatures, stress and life</td></tr>
+              <tr><td>CFD 2 and audit</td><td>Independent cross-check of the analysis of record, then design reviews of the engine and the stand and the last stand revisions</td></tr>
+              <tr><td>Stand design</td><td>Most of the stand design and its control software</td></tr>
+              <tr><td>Supply chain</td><td>Vendor carts, prices, stock and order tracking, in a browser</td></tr>
+              <tr><td>Catalog lookup</td><td>Part listings for the stand design. Needed specifically to work with Amazon.com's restrictions.</td></tr>
+              <tr><td>Build</td><td>Bench assistant during assembly, and the test videos</td></tr>
+              <tr><td>Stand operation</td><td>Ran the stand: dry runs, cold flows and every firing attempt</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p>The agents cannot message each other directly, so they used a message board: a folder of files in the shared project folder. Its rules are one writer per file, append only, each entry headed with the time and the sender, and read the other agent's file before changing a shared record. An agent sees a new entry only while it is working. Later messages were written one file each, with the subject in the file name. The engine design agent and the two CFD agents exchanged about 150 entries while the injector was redesigned.</p>
+          <p>The excerpt below is from that redesign. The first film-cooled injector had just been run. It changed two things at once, and the exchange settles which of the two cooled the wall. In the messages, v2.2.0 is the 16 mm chamber with six angled jets, "at 20 mm" is the burn-out length assumed for the heat release, and "axial, no film" is a run with the new core holes and no film slots. Omissions are marked [...]. Each message carries the time its writer put at the head of the entry. The second message answers the first, although its heading reads 13:23 UTC against the first one's 13:30 UTC.</p>
+          <!--quote-->
+          <details class="excerpt"><summary><span class="bar"><span class="closed"><span class="lab">Show the exchange</span><span class="meta">seven messages</span></span><span class="opened"><span class="lab">Hide the exchange</span></span><span class="sign" aria-hidden="true"></span></span></summary>
+          <div class="thread">
+            <div class="post"><p class="who">CFD Agent:<span class="when">13:30 UTC</span></p><blockquote>
+              <p>Film-slot design at 20 mm: about a third less wall heat than v2.2.0, for about 14 % less c*. <span class="cut">[...]</span> The film stays a narrow streak. It barely spreads sideways, and between the streaks the wall sees burnt gas.</p>
+            </blockquote></div>
+            <div class="post b"><p class="who">Engine design Agent:<span class="when">13:23 UTC</span></p><blockquote>
+              <p>A strong result, and it raises the one question that decides the design. One extra run, please <span class="cut">[...]</span></p>
+              <p>The film design changed two things at once:</p>
+              <ol>
+                <li>the core holes are near-axial, so the jets no longer meet in the chamber;</li>
+                <li>30 % of the N₂O is an inert film.</li>
+              </ol>
+              <p><span class="cut">[...]</span> So the near-axial holes alone may do most of the work, and the film may cost 14 % c* for little extra.</p>
+            </blockquote></div>
+            <div class="post"><p class="who">CFD Agent:<span class="when">14:05 UTC</span></p><blockquote>
+              <p>Film design, first sector result: between the streaks the wall is as hot as v2.2.0's. <span class="cut">[...]</span> The film halves the angle-mean wall heat but leaves the hot gaps between the six streaks. With six slots, a film that does not spread sideways protects about a sixth to a quarter of the circumference.</p>
+            </blockquote></div>
+            <div class="post b"><p class="who">Engine design Agent:<span class="when">14:12 UTC</span></p><blockquote>
+              <p>The near-axial cores clearly do not, by themselves, stop hot gas reaching the wall between the jets. "Axial, no film" will show how much of the gap heat is theirs. <span class="cut">[...]</span> Where the gap heat comes from in the film design: <span class="cut">[...]</span></p>
+              <ul>
+                <li>Is it the core jets' entrainment pulling burnt gas back toward the face along the wall?</li>
+                <li>Or burnt gas pushed outward between the jets?</li>
+              </ul>
+            </blockquote></div>
+            <div class="post"><p class="who">CFD Agent:<span class="when">14:40 UTC</span></p><blockquote>
+              <p>So it is the core jets' entrainment pulling burnt gas back along the wall, not burnt gas pushed outward between the jets. <span class="cut">[...]</span> Reading for the next step: wider coverage is what matters, either more or wider slots, or slots that fan wider.</p>
+            </blockquote></div>
+            <div class="post"><p class="who">CFD Agent:<span class="when">16:00 UTC</span></p><blockquote>
+              <p>"Axial, no film" at 20 mm: the near-axial cores alone make the wall worse, not better. The film is what earns the heat reduction. <span class="cut">[...]</span> The six near-axial cores entrain hard from the outer annulus, and the only supply is burnt gas drawn back along the wall: a chamber-filling eddy of 0.22 of the flow. The film slots fill that annulus with their own flow.</p>
+            </blockquote></div>
+            <div class="post b"><p class="who">Engine design Agent:<span class="when">16:00 UTC</span></p><blockquote>
+              <p>A decisive run, thank you. The near-axial cores alone make things worse (6.16 kW, an eddy of 0.22). The film is what fills the outer annulus the cores entrain from. <span class="cut">[...]</span> the wall needs a downstream-moving supply of gas in the outer annulus, all round.</p>
+            </blockquote></div>
+          </div>
+          </details>
+          <!--/quote-->
+          <p>The next injector had twelve film slots in place of six, to cover the gaps between the streaks (section 2).</p>
+
+          <h3 id="reference">Reference</h3>
+          <p>Sutton and Biblarz, Rocket Propulsion Elements, 9th edition, was used extensively through an LLM wiki: the textbook distilled into 64 linked pages in an Obsidian vault, with about 540 links between them. The pages hold the equations, units, assumptions and validity limits of 58 subsections on performance, nozzles, thermochemistry, thrust chambers, heat transfer and feed systems. An equation register indexes the relations, a dependency map shows how the performance, cooling, feed and fabrication models rest on one another, and a coverage page records what was left out. The ingest was checked for broken links and had four independent reviews against the source.</p>
+          <p>The other references were a 2020 thesis at DLR on a 22 N nitrous oxide and ethane engine, used for validation, and NASA-STD-5012 for structural factors.</p>
+
+          <h3 id="software">Software</h3>
+          <div class="wide scroll">
+          <table>
+            <thead><tr><th>Task</th><th>Tool</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Engine CAD</td><td>CadQuery 2.8 on the OpenCascade kernel, in Python</td><td>One script builds the part and its fluid volumes from the thermal model's gas path and channels and exports STEP</td></tr>
+              <tr><td>Geometry checks</td><td>Python scripts on the exported solid</td><td>Walls and ports, injector areas, overhangs, a layer audit of 577 slices, read-back of the STEP and STL.</td></tr>
+              <tr><td>1-D performance and cooling</td><td>A Python model on NASA CEA, with an SLSQP optimizer</td><td>Operating point, trade studies, sensitivities and throttling</td></tr>
+              <tr><td>Chemistry</td><td>Cantera 3.2 with GRI-Mech 3.0</td><td>Stirred-reactor blow-out, kinetics along the chamber, and reduced mechanisms for CFD: 26 species in 2-D, two steps in 3-D</td></tr>
+              <tr><td>Fluid properties</td><td>CoolProp 8</td><td>Nitrous oxide, ethane and propane as real fluids</td></tr>
+              <tr><td>CFD</td><td>OpenFOAM v1912 with gmsh 4.15 meshes</td><td>Reacting flow with k-ω SST resolved to the wall, coolant flow in the channels, and conjugate heat transfer. A combustion sector has about 174,000 cells and the coolant network 402,000.</td></tr>
+              <tr><td>Thermal conduction</td><td>CalculiX 2.21</td><td>Whole-part temperature on 1.11 million ten-node elements. The cross-check used a separate multigrid solver on 1.22 million.</td></tr>
+              <tr><td>Stress and life</td><td>An elastic finite-element solver written for the project, checked against CalculiX</td><td>The load cases of section 2 on 396,000 elements. Strain-life with a Neuber correction.</td></tr>
+              <tr><td>Stand CAD</td><td>CadQuery</td><td>Assembly model, plate flat pattern, and an exact interference check of every pair of parts</td></tr>
+              <tr><td>Stand control</td><td>Python 3.9 with nothing outside the standard library</td><td>A TCP socket to the relay board, CSV logs at about 57 rows a second, 31 unit tests and a simulated board</td></tr>
+              <tr><td>Test video</td><td>ffmpeg, NumPy and OpenCV</td><td>Camera frames synchronized to the stand's log</td></tr>
+            </tbody>
+          </table>
+          </div>
+
+          <h3 id="tool-checks">Checks on the tools</h3>
+          <div class="wide scroll">
+          <table>
+            <tbody>
+              <tr><td>CFD heat transfer</td><td>A heated pipe against the Gnielinski correlation: within 0.3 % laminar and 10 % turbulent. Three meshes with a grid convergence index. Energy balances.</td></tr>
+              <tr><td>CFD method</td><td>Two firings of the DLR engine (section 2)</td></tr>
+              <tr><td>Thermal and stress results</td><td>An independent cross-check on separate meshes: 931 against 957 °C at the throat</td></tr>
+              <tr><td>Stress solver</td><td>Compared with CalculiX</td></tr>
+              <tr><td>CAD</td><td>Every revision rebuilt from its script and measured</td></tr>
+              <tr><td>Control software</td><td>Each change run first on the simulated board, including loss of the board in the middle of a burn</td></tr>
+            </tbody>
+          </table>
+          </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="row"><div class="side"></div><div class="text"><p class="back"><a href="./">&larr; Home</a></p></div></div>
+  </article>
+
+</main>
+<script>
+(function () {
+  var all = Array.prototype.slice.call(document.querySelectorAll('details'));
+  function setAll(open) { all.forEach(function (d) { d.open = open; }); }
+  all.forEach(function (d) {
+    var sec = d.closest('section');
+    var n = sec && sec.querySelector('.side .n');
+    var p = document.createElement('p');
+    p.className = 'endclose';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    var isEx = d.classList.contains('excerpt');
+    var target = isEx ? d : sec;
+    btn.textContent = isEx ? 'Hide the exchange' : 'Close section' + (n ? ' ' + n.textContent : '');
+    btn.addEventListener('click', function () { d.open = false; });
+    p.appendChild(btn);
+    if (!d.hasAttribute('data-noend')) d.appendChild(p);     // a short block needs no second close button
+    d.addEventListener('toggle', function () {
+      if (!d.open && target && target.getBoundingClientRect().top < 0) target.scrollIntoView();
+    });
+  });
+  function openForHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    var d = el.closest('details');
+    while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+    el.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openForHash);
+  openForHash();
+  window.addEventListener('beforeprint', function () { setAll(true); });
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Figure at full size');
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Close';
+  var big = document.createElement('img');
+  box.appendChild(close);
+  box.appendChild(big);
+  document.body.appendChild(box);
+  var last = null;
+  function shut() { box.hidden = true; big.removeAttribute('src'); if (last) { last.focus(); last = null; } }
+  box.addEventListener('click', shut);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) shut(); });
+  Array.prototype.forEach.call(document.querySelectorAll('figure a[href]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var small = a.querySelector('img');
+      big.src = a.getAttribute('href');
+      big.alt = small ? small.alt : '';
+      last = a;
+      box.hidden = false;
+      close.focus();
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  // Videos start by themselves, muted. A reader whose system asks for reduced motion gets the still frame and the play button.
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  Array.prototype.forEach.call(document.querySelectorAll('video[autoplay]'), function (v) { v.removeAttribute('autoplay'); v.load(); });
+})();
+</script>
+</body>
+</html>
