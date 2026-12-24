@@ -160,7 +160,7 @@ figure a { cursor: zoom-in; }
         <div class="videos">
           <div class="vid">
             <div class="vhead"><span class="mark"></span><h3>100 Second Burn</h3></div>
-            <div class="vframe"><video autoplay muted playsinline controls width="1280" height="720" poster="engine-design-process/video-firing-106s.jpg" src="engine-design-process/video-firing-106s-sound.mp4" aria-label="Video of the 106 s firing: camera view, thermal camera view and telemetry"></video></div>
+            <div class="vframe"><video autoplay muted playsinline width="1280" height="720" poster="engine-design-process/video-firing-106s.jpg" src="engine-design-process/video-firing-106s-sound.mp4" aria-label="Video of the 106 s firing: camera view, thermal camera view and telemetry"></video></div>
           </div>
           <div class="vid">
             <div class="vhead"><span class="mark"></span><h3>Lots of Starts</h3></div>
@@ -962,8 +962,16 @@ figure a { cursor: zoom-in; }
 <script>
 (function () {
   // Videos start by themselves, muted. A reader whose system asks for reduced motion gets the still frame and the play button.
-  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  Array.prototype.forEach.call(document.querySelectorAll('video[autoplay]'), function (v) { v.removeAttribute('autoplay'); v.load(); });
+  // On touch screens the controls stay hidden while the video plays, so they don't cover it; a tap brings them up.
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  Array.prototype.forEach.call(document.querySelectorAll('video[autoplay]'), function (v) {
+    if (reduce) { v.removeAttribute('autoplay'); v.controls = true; v.load(); return; }
+    if (!touch) { v.controls = true; return; }
+    var show = function () { v.controls = true; };
+    v.addEventListener('click', show, { once: true });
+    v.addEventListener('ended', show, { once: true });
+  });
 })();
 </script>
 </body>
